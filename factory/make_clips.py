@@ -42,13 +42,16 @@ WORK = pathlib.Path("work")
 W, H, HALF = 1080, 1920, 960
 MIN_SECONDS = int(os.environ.get("MIN_SECONDS", "20"))
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-JUDGE_MINUTES = float(os.environ.get("JUDGE_MINUTES", "35"))  # tiempo maximo del juez por grupo
+JUDGE_MINUTES = float(os.environ.get("JUDGE_MINUTES", "40"))  # tiempo maximo del juez por grupo
 FONT = "DejaVu Sans"
 PURPLE = "&H00FF4DC0&"  # morado brillante (#C04DFF en BGR)
 BLOCKED = ["steamy", "sneaky pic", "nsfw", "nude", "naked", "sex", "boob", "thirst", "18+", "gyatt",
            "drunk", "drugs", "weed", "high", "racist", "n word", "slur", "fight irl", "gg ban", "kill myself"]
 CHANNELS = {"en": "daily", "es": "diario"}
 GQL_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko"
+# "historias": se va a la grabacion del directo y se toma lo que paso antes y despues del clip
+HIST_BEFORE, HIST_AFTER = 240, 60   # segundos antes y despues del momento recortado
+HIST_MIN, HIST_MAX = 50, 172        # duracion de una historia (YouTube Shorts admite hasta 3 min)
 
 
 def run(cmd):
@@ -66,18 +69,20 @@ def ytdlp_json(args):
 
 # ---------------- 1. buscar clips de GTA ----------------
 def gql_clips(login):
-    q = ("query($l:String!){user(login:$l){clips(first:60,criteria:{period:%s,sort:VIEWS_DESC})"
-         "{edges{node{id slug title viewCount durationSeconds url game{name} language}}}}}" % PERIOD)
-    req = urllib.request.Request("https://gql.twitch.tv/gql", method="POST",
-                                 data=json.dumps({"query": q, "variables": {"l": login}}).encode(),
-                                 headers={"Client-Id": GQL_ID, "Content-Type": "application/json"})
-    try:
-        data = json.loads(urllib.request.urlopen(req, timeout=30).read())
-        edges = data["data"]["user"]["clips"]["edges"]
-        return [e["node"] for e in edges]
-    except Exception as e:
-        print("gql fallo", login, e)
-        return None
+    base = "id slug title viewCount durationSeconds url game{name} language"
+    for extra in (" videoOffsetSeconds video{id}", ""):  # con la posicion dentro del directo; si Twitch falla, sin ella
+        q = ("query($l:String!){user(login:$l){clips(first:60,criteria:{period:%s,sort:VIEWS_DESC})"
+             "{edges{node{%s}}}}}" % (PERIOD, base + extra))
+        req = urllib.request.Request("https://gql.twitch.tv/gql", method="POST",
+                                     data=json.dumps({"query": q, "variables": {"l": login}}).encode(),
+                                     headers={"Client-Id": GQL_ID, "Content-Type": "application/json"})
+        try:
+            data = json.loads(urllib.request.urlopen(req, timeout=30).read())
+            edges = data["data"]["user"]["clips"]["edges"]
+            return [e["node"] for e in edges]
+        except Exception as e:
+            print("gql fallo", login, e)
+    return None
 
 
 # YouTube bloquea a veces las descargas desde servidores: se prueban varios "clientes" de YouTube
@@ -108,7 +113,7 @@ def yt_candidates(st):
                 out.append({"id": f"yt{e['id']}{int(a)}", "title": info.get("title") or "",
                             "views": int((info.get("view_count") or 0) * (h.get("value") or 0.5)),
                             "seconds": b - a, "section": [a, b], "url": f"https://www.youtube.com/watch?v={e['id']}",
-                            "game": "Grand Theft Auto VI", "yt": True})
+                            "game": "Grand Theft Auto VI", "yt": True, "tipo": "historia"})
                 if len(picks) >= 2:
                     break
     print("youtube", st["name"], len(out), "momentos", flush=True)
@@ -116,7 +121,10 @@ def yt_candidates(st):
 
 
 def download(c, raw):
-    if c.get("section"):
+    if c.get("vod"):  # trozo de la grabacion del directo en Twitch
+        a, b = c["section"]
+        run(["yt-dlp", "-q", "-f", "best[height<=1080]/best", "--download-sections", f"*{a:.0f}-{b:.0f}", "-o", raw, c["url"]])
+    elif c.get("section"):
         a, b = c["section"]
         run(["yt-dlp", *YT_ARGS, "-q", "-f", "bv*[height<=1080]+ba/b[height<=1080]/b", "--merge-output-format", "mp4",
              "--download-sections", f"*{a:.0f}-{b:.0f}", "--force-keyframes-at-cuts", "-o", raw, c["url"]])
@@ -152,9 +160,17 @@ def candidates_twitch(st):
             continue
         if (n.get("durationSeconds") or 0) < MIN_SECONDS:
             continue  # los clips muy cortos no tienen contexto
-        out.append({"id": n["id"], "title": n.get("title") or "", "views": n.get("viewCount") or 0,
-                    "seconds": n.get("durationSeconds") or 0,
-                    "url": n.get("url") or f"https://clips.twitch.tv/{n['slug']}", "game": game})
+        base = {"id": n["id"], "title": n.get("title") or "", "views": n.get("viewCount") or 0,
+                "seconds": n.get("durationSeconds") or 0,
+                "url": n.get("url") or f"https://clips.twitch.tv/{n['slug']}", "game": game}
+        out.append(base)
+        vod, off = (n.get("video") or {}).get("id"), n.get("videoOffsetSeconds")
+        if vod and off is not None:  # misma jugada, pero con su contexto: la "historia"
+            a = max(off - HIST_BEFORE, 0)
+            b = off + base["seconds"] + HIST_AFTER
+            out.append({**base, "id": "h" + str(n["id"]), "base": n["id"], "vod": True, "tipo": "historia",
+                        "url": f"https://www.twitch.tv/videos/{vod}", "section": [a, b], "seconds": b - a,
+                        "peak": [off - a, off - a + base["seconds"]]})
     return out
 
 
@@ -203,7 +219,7 @@ LO QUE MAS FUNCIONA: el streamer HABLANDO y contando algo (una anecdota personal
 Te paso {n} fotos del clip de {name} (en orden, una cada {step:.1f} s), el titulo original del clip ("{title}")
 y la transcripcion del audio con tiempos en segundos:
 {transcript}
-
+{extra}
 Responde SOLO un JSON:
 {{
  "que_pasa": "una frase concreta de lo que ocurre (quien hace que y por que es gracioso)",
@@ -399,9 +415,20 @@ def ai_judge(path, st, c, words):
             print("tope de consultas a la IA alcanzado; el resto se elige por vistas", flush=True)
             AI["cap_msg"] = True
         return None
-    frames, step = clip_frames(path)
+    hist = bool(c.get("vod"))
+    frames, step = clip_frames(path, n=12 if hist else 8)
+    extra = ""
+    if hist:
+        p0, p1 = c["peak"]
+        extra = (f"\nOJO: ESTE MATERIAL ES UNA VENTANA LARGA DEL DIRECTO (unos {(c.get('seconds') or 300) / 60:.0f} minutos), no un clip. "
+                 f"El momento que los espectadores recortaron esta entre los segundos {p0:.0f} y {p1:.0f}. "
+                 "Tu trabajo es encontrar LA HISTORIA COMPLETA que lleva a ese momento: 'inicio' = cuando empieza el tema o la situacion "
+                 "(puede ser 1-3 minutos antes del momento), 'fin' = despues de la reaccion final, cuando el tema se cierra. "
+                 "DURACION OBLIGATORIA: entre 60 y 170 segundos. Debe entenderse sola de principio a fin, como un mini video, "
+                 "sin empezar ni terminar a mitad de una idea. Si en la ventana no hay una historia que se entienda sola, pon historia_completa=false.\n")
     prompt = JUDGE_PROMPT.format(n=len(frames), step=step, name=st["name"], receta=receta_text(), tendencias=tendencias_text(),
-                                 title=(c.get("title") or "").replace('"', "'"), transcript=transcript_text(words))
+                                 title=(c.get("title") or "").replace('"', "'"), extra=extra,
+                                 transcript=transcript_text(words, 9000 if hist else 2500))
     AI["calls"] += 1
     providers = {"gemini": (_ask_gemini, GEMINI_KEY), "claude": (_ask_claude, ANTHROPIC_KEY)}
     for name in AI_ORDER:
@@ -419,6 +446,42 @@ def ai_judge(path, st, c, words):
         AI["off"] = True
         print("la IA fallo 3 veces seguidas (sin cupo o saturada): se apaga por hoy", flush=True)
     return None
+
+
+def snap_cut(words, a, b, total):
+    """Mueve el inicio y el final a pausas del habla, para no cortar a mitad de una frase."""
+    starts = [w["start"] for i, w in enumerate(words) if i == 0 or w["start"] - words[i - 1]["end"] >= 0.45]
+    ends = [w["end"] for i, w in enumerate(words) if i == len(words) - 1 or words[i + 1]["start"] - w["end"] >= 0.45]
+    sa = [s for s in starts if a - 5 <= s <= a + 1.5]
+    if sa:
+        a = min(sa, key=lambda s: abs(s - a))
+    eb = [e for e in ends if b - 1.5 <= e <= b + 6]
+    if eb:
+        b = min(eb)
+    return max(a, 0.0), min(b, total)
+
+
+def plan_cut(c, j, words):
+    """Decide donde empieza y termina el clip. Devuelve [inicio, fin] o None."""
+    total = float(c.get("seconds") or 60)
+    try:
+        a, b = float(j.get("inicio") or 0), float(j.get("fin") or 0)
+    except Exception:
+        return None
+    if b <= a:
+        return None
+    hist = bool(c.get("vod"))
+    if hist:  # la historia tiene que contener el momento que la gente recorto
+        p0, p1 = c["peak"]
+        a, b = min(a, max(p0 - 3, 0)), max(b, p1 + 2)
+    if b - a < MIN_SECONDS * 0.8:
+        return None
+    a, b = snap_cut(words, a, b, total)
+    if hist:
+        a = max(a, b - HIST_MAX)
+        if b - a < HIST_MIN:
+            return None
+    return [round(a, 2), round(b, 2)]
 
 
 def trim(src, start, end, dst):
@@ -829,7 +892,8 @@ def build_issue(manifest):
              "- [ ] `todo` **Aprobar TODOS los de esta lista** (cuidado: publica todo)", ""]
     for i, it in enumerate(manifest, 1):
         tag = " · 🔥 versión propia de una idea viral" if it.get("tendencia") else ""
-        lines.append(f"### {i}. {it['streamer']} · {it.get('views')} vistas{tag}")
+        tipo = "📖 historia" if it.get("tipo") == "historia" else "⚡ momento corto"
+        lines.append(f"### {i}. {it['streamer']} · {tipo} · {it.get('segundos') or '?'} s · {it.get('views')} vistas{tag}")
         lines.append(f"![]({RAW}/clips/{TODAY}/{it['id']}-frame.jpg)")
         for o in it["outputs"]:
             url = f"{PAGES}/clips/{TODAY}/{o['file']}"
@@ -872,9 +936,16 @@ def judge(st, c):
         if (j.get("gracioso") or 0) < 5 or (j.get("contexto") or 0) < 6:
             print("descartado por la IA (poco gracioso o sin contexto)", cid, flush=True)
             return None
+        c["cut"] = plan_cut(c, j, words)
+        if c.get("vod") and not c["cut"]:
+            print("descartado: la IA no encontro una historia completa en el directo", cid, flush=True)
+            return None
         c["tendencia"] = bool(j.get("idea_tendencia"))
         bonus = 1.5 if c["tendencia"] else 0.0  # version propia de una idea viral
         return (j.get("gracioso") or 0) * 0.5 + (j.get("contexto") or 0) * 0.5 + base + 1.0 + bonus
+    if c.get("vod"):
+        print("descartado: sin IA no se puede armar una historia", cid, flush=True)
+        return None
     # sin IA: mas vistas, mas dialogo y mas reacciones ("jaja", "wtf", "no no no") = mejor
     secs = max(c.get("seconds") or 30, 1)
     density = min(len(words) / secs, 3.5)
@@ -889,14 +960,22 @@ def process(st, c, manifest):
     if not raw.exists():
         download(c, raw)
     j = c.get("ia") or {}
+    secs = float(c.get("seconds") or 0)
     try:
-        a, b = float(j.get("inicio") or 0), float(j.get("fin") or 0)
+        if c.get("cut"):
+            a, b = c["cut"]
+        else:
+            a, b = float(j.get("inicio") or 0), float(j.get("fin") or 0)
         if b - a >= MIN_SECONDS * 0.8 and b - a < (c.get("seconds") or 60) - 2:
             cut = WORK / f"{cid}-cut.mp4"
-            trim(raw, max(a - 0.5, 0), b + 0.8, cut)
+            trim(raw, max(a - 0.3, 0), b + 0.5, cut)
             raw = cut
+            secs = b - a
     except Exception as e:
         print("recorte fallo", e)
+    if c.get("vod") and not str(raw).endswith("-cut.mp4"):
+        print("descartado: historia sin recorte valido", cid)
+        return False
     save_frame(raw, DAY / f"{cid}-frame.jpg")
     cam, vw, vh = find_cam(raw, st.get("cam"))
     band = st.get("sub_band", [0.12, 0.855, 0.88, 0.935])
@@ -929,6 +1008,7 @@ def process(st, c, manifest):
                      "views": c["views"], "source": url, "game": c.get("game"),
                      "layout": "cam-arriba" if cam else "completo", "spoken_language": spoken,
                      "ia": j or None, "tendencia": bool(c.get("tendencia")),
+                     "tipo": c.get("tipo") or "blooper", "segundos": round(secs),
                      "game_text": " ".join(w["word"] for w in game_w)[:1500], "streamer_text": " ".join(w["word"] for w in talk)[:1500],
                      "outputs": outputs})
     return True
@@ -950,16 +1030,23 @@ def main():
     for group, quota in CFG["daily"].items():
         pool = []
         for st in [s for s in CFG["streamers"] if s["group"] == group]:
-            for c in candidates(st)[:12]:
+            cs = candidates(st)
+            for c in [x for x in cs if not x.get("vod")][:12] + [x for x in cs if x.get("vod")][:5]:
                 pool.append((st, c))
         # los streamers "focus" (estilo que funciona) se revisan primero
         pool.sort(key=lambda p: (not p[0].get("focus"), -p[1]["views"]))
         # 1) el juez revisa ~3 veces mas clips de los que se necesitan
         judged, per_j = [], {}
+        hq = min(int(CFG.get("historias", 3)), quota)  # cuantas "historias" largas por grupo; el resto son momentos cortos
+        cap = {"historia": hq * 2, "blooper": max(quota - hq, 1) * 3}
+        cnt = {"historia": 0, "blooper": 0}
         t0 = time.time()
         for st, c in pool:
-            if len(judged) >= quota * (3 if ANTHROPIC_KEY else 2) or time.time() - t0 > JUDGE_MINUTES * 60:
+            tipo = "historia" if c.get("tipo") == "historia" else "blooper"
+            if all(cnt[k] >= cap[k] for k in cnt) or time.time() - t0 > JUDGE_MINUTES * 60:
                 break
+            if cnt[tipo] >= cap[tipo]:
+                continue
             if c["id"] in done or per_j.get(st["login"], 0) >= CFG.get("max_per_streamer", 3) * 2:
                 continue
             if any(k in (c["title"] or "").lower() for k in BLOCKED):
@@ -972,6 +1059,7 @@ def main():
                 continue
             if sc is not None:
                 judged.append((sc, st, c))
+                cnt[tipo] += 1
                 per_j[st["login"]] = per_j.get(st["login"], 0) + 1
         judged.sort(key=lambda x: -(x[0] + (FOCUS_BONUS if x[1].get("focus") else 0)))
         # al menos 1 "version propia" de una idea viral por grupo, si hay alguna
@@ -979,16 +1067,24 @@ def main():
         if trend and trend[0] not in judged[:quota]:
             judged.remove(trend[0])
             judged.insert(0, trend[0])
+        # primero las mejores historias, despues los mejores momentos cortos, y si falta, mas historias
+        hs = [x for x in judged if x[2].get("tipo") == "historia"]
+        bl = [x for x in judged if x[2].get("tipo") != "historia"]
+        judged = hs[:hq] + bl + hs[hq:]
+        if trend and trend[0] in judged:
+            judged.remove(trend[0])
+            judged.insert(0, trend[0])
         # 2) se fabrican solo los mejores
-        made, per = 0, {}
+        made, per, used = 0, {}, set()
         for sc, st, c in judged:
             if made >= quota:
                 break
-            if per.get(st["login"], 0) >= CFG.get("max_per_streamer", 3):
-                continue
+            if per.get(st["login"], 0) >= CFG.get("max_per_streamer", 3) or c.get("base", c["id"]) in used:
+                continue  # no repetir la misma jugada en corto y en largo
             try:
                 if process(st, c, manifest):
                     made += 1
+                    used.add(c.get("base", c["id"]))
                     per[st["login"]] = per.get(st["login"], 0) + 1
                     done.add(c["id"])
                     mf.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))

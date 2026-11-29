@@ -68,6 +68,7 @@ def collect():
                     if any(o["file"] == m.group("file") for o in clip["outputs"]):
                         ia = clip.get("ia") or {}
                         rec.update({"streamer": clip.get("login"), "twitch_views": clip.get("views"),
+                                    "tipo": clip.get("tipo") or "blooper", "segundos": clip.get("segundos"),
                                     "ia": {k: ia.get(k) for k in ("gracioso", "contexto", "angulo", "que_pasa")}})
             hist[vid] = rec
     return hist
@@ -112,6 +113,7 @@ Reglas que la fabrica usa hoy:
 {receta}
 
 Analiza que patrones (tipo de titulo, angulo del clip, streamer, idioma, notas de la IA) se relacionan con mas vistas por hora.
+Desde el 30-nov hay dos formatos: tipo=historia (60-170 s, con planteamiento y remate) y tipo=blooper (momento corto). Compara los dos formatos por separado en cada canal y a la misma edad.
 Se concreto y no inventes: si hay pocos datos, dilo y propon una prueba (por ejemplo "probar 2 clips de curiosidad del juego por canal").
 Responde SOLO un JSON:
 {{
@@ -162,7 +164,7 @@ def main():
     rows = sorted(hist.values(), key=lambda r: -(r.get("views", 0) / max(r.get("hours", 1), 1)))
     tabla = "\n".join(
         f"- [{r['channel']}] vistas={r.get('views', '?')} horas={r.get('hours', '?')} likes={r.get('likes', '?')} "
-        f"streamer={r.get('streamer', '?')} angulo={(r.get('ia') or {}).get('angulo')} gracia={(r.get('ia') or {}).get('gracioso')} "
+        f"streamer={r.get('streamer', '?')} tipo={r.get('tipo', '?')} seg={r.get('segundos', '?')} angulo={(r.get('ia') or {}).get('angulo')} gracia={(r.get('ia') or {}).get('gracioso')} "
         f"| {r.get('title', '')[:90]}" for r in rows[:120])
     print(tabla)
     if len(rows) < 5:

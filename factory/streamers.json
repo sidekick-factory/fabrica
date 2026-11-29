@@ -1,5 +1,6 @@
 {
- "daily": {"en": 6, "es": 7},
+ "daily": {"en": 5, "es": 5},
+ "historias": 3,
  "max_per_streamer": 3,
  "streamers": [
   {"group": "en", "login": "kaicenat", "name": "Kai Cenat", "hashtags": ["#KaiCenat"], "outputs": ["en", "es"]},
