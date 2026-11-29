@@ -104,7 +104,7 @@ def yt_candidates(st):
                 if mid < 90 or any(abs(mid - p) < 120 for p in picks):
                     continue  # se salta la intro y momentos pegados
                 picks.append(mid)
-                a, b = max(mid - 60, 0), min(mid + 60, dur or mid + 60)  # ventana amplia: la IA elige inicio y fin
+                a, b = max(mid - 120, 0), min(mid + 45, dur or mid + 45)  # el pico suele ser el remate: se toman 2 min antes para que entre el planteamiento; la IA elige inicio y fin
                 out.append({"id": f"yt{e['id']}{int(a)}", "title": info.get("title") or "",
                             "views": int((info.get("view_count") or 0) * (h.get("value") or 0.5)),
                             "seconds": b - a, "section": [a, b], "url": f"https://www.youtube.com/watch?v={e['id']}",
@@ -212,13 +212,13 @@ Responde SOLO un JSON:
  "contexto": 1-10 (se entiende lo que pasa sin haber visto el directo),
  "desnudos": "ninguno" | "leve" | "explicito" (pechos, genitales o sexo visibles = explicito; ropa interior o escenas sugerentes = leve),
  "apto_monetizar": true/false (false SOLO si hay desnudos explicitos, sexo mostrado o descrito con detalle, o insultos de odio; la violencia, disparos y peleas DEL JUEGO GTA, groserias normales, gimnasio, ropa ajustada o bromas leves SI son aptos -> true; ante la duda, true),
- "inicio": segundo donde empieza la mejor parte (con algo de contexto antes del chiste),
- "fin": segundo donde termina (justo despues del remate),
+ "inicio": segundo donde EMPIEZA LA SITUACION (el planteamiento: cuando se presenta que esta pasando o que le dicen), aunque sea 30-90 s antes del remate; nunca empieces en medio de una frase ni justo en el chiste,
+ "fin": segundo donde termina (justo despues del remate y la reaccion); ideal 45-120 s en total,
  "titulo_en": "titulo en ingles, max 70 caracteres, estilo misterio SIN revelar el final: [Streamer] + quien/que le dijo o le paso + 'this...', ej: 'Kai Cenat's chat asked him to do this...', 'Lacy got a call from Rockstar about this...'; 1-2 emojis de emocion al final, sin hashtags",
  "titulo_es": "lo mismo en espanol natural, molde '[Streamer] + le ha pedido/le ha pasado/le dijo + esto...', ej: 'Silvia le ha pedido a Vegetta que hiciera esto...😊💜', 'IlloJuan le responde de forma epica a un viewer que le dijo esto...'",
  "angulo": "reaccion" | "curiosidad_del_juego" | "fail" | "drama" | "otro" (curiosidad_del_juego = muestra algo sorprendente que se puede hacer en GTA 6),
- "gancho_en": "SOLO si el clip no se entiende solo (p.ej. un fail sin explicacion): texto corto (max 38 caracteres) que da contexto arriba en los 2 primeros segundos, ej: 'His chat dared him to rob a bank 💀'; si el streamer ya lo explica hablando, null",
- "gancho_es": "lo mismo en espanol natural, ej: '¿Qué acaba de pasar? 😭'",
+ "gancho_en": "SIEMPRE: una frase de CONTEXTO (max 60 caracteres) que se muestra arriba los primeros 4 segundos y explica la situacion a alguien que no vio el directo, sin contar el final, ej: 'His chat dared him to rob a bank with a knife', 'His girlfriend is watching his stream right now'",
+ "gancho_es": "lo mismo en espanol natural (max 60 caracteres), ej: 'Vegetta esta en un yate grabando con influencers', 'El chat le reto a robar un banco con un cuchillo'",
  "idea_tendencia": numero de la idea en tendencia que este clip cumple (o null si ninguna)
 }}
 Malo: "IlloJuan en GTA 6" o titulos que cuentan el final ("X muere", "X choca").
@@ -725,7 +725,7 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Streamer,{FONT},74,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,6,2,5,50,50,0,1
-Style: Gancho,{FONT},70,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,3,10,0,8,60,60,90,1
+Style: Gancho,{FONT},58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,3,10,0,8,60,60,90,1
 Style: Juego,{FONT},56,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,5,50,50,0,1
 
 [Events]
@@ -733,8 +733,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = karaoke_events(top_words or [], "Streamer", y_top) + karaoke_events(game_words or [], "Juego", y_game, size=4)
     if hook:  # gancho arriba en los primeros segundos (fondo negro, letra blanca grande)
-        h = hook.replace("{", "(").replace("}", ")").replace("\n", " ")[:42]
-        lines.insert(0, f"Dialogue: 1,{ts(0)},{ts(2.6)},Gancho,,0,0,0,,{{\\fad(120,250)}}{h}")
+        h = hook.replace("{", "(").replace("}", ")").replace("\n", " ")[:70]
+        lines.insert(0, f"Dialogue: 1,{ts(0)},{ts(4.5)},Gancho,,0,0,0,,{{\\fad(120,300)}}{h}")
     path.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -869,7 +869,7 @@ def judge(st, c):
         if j.get("historia_completa") is False:
             print("descartado por la IA (sin principio o sin remate)", cid, flush=True)
             return None
-        if (j.get("gracioso") or 0) < 5 or (j.get("contexto") or 0) < 4:
+        if (j.get("gracioso") or 0) < 5 or (j.get("contexto") or 0) < 6:
             print("descartado por la IA (poco gracioso o sin contexto)", cid, flush=True)
             return None
         c["tendencia"] = bool(j.get("idea_tendencia"))
