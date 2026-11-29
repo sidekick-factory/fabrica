@@ -1,35 +1,40 @@
 {
  "lecciones": [
-  "Datos muy escasos: 25 Shorts, 0-9 vistas cada uno (media 3,6). Todo lo que sigue es una pista, no una conclusión. Corrección: la regla anterior hablaba de 21 Shorts de 11-13 h, pero 18 de los 25 tienen 35-36 h.",
-  "La edad explica más que el título. Los 4 Shorts con 0 vistas y de 11-22 h (YourRAGE x3 y Lacy 'roommate') son casi los más nuevos. Los de 35 h llevan 2-9 vistas. Comparar siempre a la misma edad (24 h o 48 h) y con vistas por hora (hoy ≈0,1/h).",
-  "Título concreto contra genérico a 35 h: concretos 5,1 de media (n=8) y genéricos 4,6 (n=9). Es ruido, no hay ganador. Seguir con títulos concretos (acción + persona) como prueba, no como regla.",
-  "Idioma: en los pares del mismo clip, Diario iguala o supera a Daily (9 contra 5, 6 contra 3, 5 contra 5, 4 contra 4). A 35 h, Diario saca 5,4 de media (n=10) y Daily 3,5 (n=8). Es una pista débil a favor de Diario. Puede deberse a la audiencia del canal y no al título. Mantener ambos canales.",
-  "Streamer: los genéricos de Lacy sacaron 4,75 (n=4) y los de Kai Cenat 3,25 (n=4). La regla anterior daba 2,0 para Kai y era un error. La diferencia es de 1-2 vistas, sin base para mover pesos.",
-  "IlloJuan tiene un solo Short, 9 vistas en Diario, el máximo empatado con 'perro'. Una sola muestra no prueba nada, pero merece más pruebas.",
-  "El clip 'Lacy mata a un perro' fue el mejor en Diario (9) y de los mejores en Daily (5). Los momentos con una acción clara y sorprendente (animal, novia, pelea) rinden al menos igual que lo genérico. Probar más de este tipo.",
-  "'gracia' solo está en 3 clips (7, 6 y 8) y sacaron 3, 3 y 2 vistas. El de nota más alta fue el de menos vistas, así que la nota de la IA no ha predicho nada todavía. 'angulo' está en None en todos, así que no se puede evaluar. Rellenar ambos campos en cada clip.",
-  "Los ganchos emocionales ('lo descubrió 😭', 'no puede creer 💀') sacaron 4-5 vistas, igual que los descriptivos. Se pueden seguir usando.",
-  "Etiquetar bien el streamer: 9 Shorts tienen streamer '?', entre ellos Kai Cenat, YourRAGE y un Lacy. Sin etiqueta no se puede agrupar."
+  "Antes de decidir, deduplica: el mismo título aparece varias veces (en Diario y Daily, y con horas distintas). Las cifras de 25 Shorts de las reglas no coinciden con las ~100 filas del registro; cuenta cada clip una sola vez.",
+  "Compara solo a la misma edad. A 10-11 h, el mejor dato es Vegetta777 (curiosidad del juego, 5 vistas) y luego YourRAGE (reacción, 4 vistas). Las cifras de 46 h y 141 h no son comparables con las de 10 h.",
+  "Los clips de 141 h con título genérico 'X en GTA 6 😂' tienen muchas vistas, pero son los más viejos. No los uses como prueba de que ese título funciona.",
+  "Un título concreto (persona + acción) sigue siendo la variante a probar, no una regla: concretos y genéricos empatan con los datos actuales.",
+  "Los clips con una acción clara y sorprendente (animal, novia, pelea, coche destrozado) rinden igual o mejor que los genéricos. Sigue subiendo este tipo.",
+  "La nota de gracia de la IA no predijo nada: el clip con gracia 8 tuvo 1 vista a 10,9 h. Rellena 'gracia' y 'angulo' en cada clip, pero no decidas por la nota.",
+  "Diario y Daily no muestran una diferencia clara a la misma edad. Mantén ambos canales y mide por separado.",
+  "Etiqueta siempre el streamer. Los Shorts con '?' no se pueden agrupar y no sirven para comparar.",
+  "Mide vistas por hora a las 24 h en todos los clips nuevos. Con 0-10 vistas por clip, cualquier lectura antes de ese punto es ruido.",
+  "Los ganchos emocionales ('no puede creer 💀', 'lo descubrió 😭') rinden como los descriptivos. Se pueden seguir usando sin preferirlos."
  ],
  "evitar": [
-  "Títulos solo con palabras clave en minúsculas y sin emoji ('kai cenat gta6 novia'): 0 vistas, aunque es 1 solo caso.",
-  "Sacar conclusiones con menos de unas 100 vistas por grupo: hoy los grupos se separan por 1-2 vistas.",
-  "Comparar Shorts de edades distintas (11-22 h contra 35 h) sin usar vistas por hora a la misma edad.",
-  "Repetir casi el mismo título: hay 4 'Lacy en/in GTA 6' y 4 'Kai Cenat en/in GTA 6', que no aportan nada.",
-  "Dejar el streamer como '?' o el ángulo en None.",
-  "Subir más clips de YourRAGE sin probar antes: 3 Shorts con 1, 0 y 0 vistas, aunque eran los más nuevos y la muestra es mínima."
+  "Títulos solo en minúsculas y sin emoji, como 'kai cenat gta6 novia' (0 vistas).",
+  "Sacar conclusiones de grupos con menos de unas 100 vistas en total: hoy se separan por 1-2 vistas.",
+  "Comparar clips de edades distintas (10 h contra 46 h o 141 h) sin usar vistas por hora a la misma edad.",
+  "Repetir títulos casi iguales ('Lacy en GTA 6 😂', 'Kai Cenat en GTA 6 😂'): no aportan información nueva.",
+  "Dejar el streamer como '?' o el ángulo como None.",
+  "Subir más clips de un streamer sin medir antes el resultado a 24 h."
  ],
  "peso_streamer": {
   "lacy": 1.0,
   "kaicenat": 1.0,
-  "illojuan": 1.0
+  "illojuan": 1.0,
+  "vegetta777": 1.0,
+  "yourragegaming": 1.0,
+  "auronplay": 1.0,
+  "thegrefg": 1.0,
+  "elmariana": 1.0
  },
  "pruebas": [
-  "Mismo clip, mismo canal: un título concreto frente a uno genérico, con horarios parecidos y sin repetir títulos. Medir vistas por hora a las 24 h, con al menos 6 clips por variante.",
-  "Subir 3 clips de IlloJuan a Diario y 3 a Daily con título concreto, para ver si el 9 fue casualidad y si en inglés funciona.",
-  "Probar 2 clips de curiosidad del juego ('GTA 6: ¿qué pasa si...?') por canal contra 2 clips de momentos de streamer, rellenando 'angulo' y 'gracia' en todos."
+  "Mismo clip, mismo canal: título concreto frente a genérico, 6 clips por variante, publicados en horarios parecidos y sin repetir títulos. Medir vistas por hora a las 24 h.",
+  "Subir 3 clips de IlloJuan a Diario y 3 a Daily con título concreto, para comprobar si su 9 de Diario fue casualidad y si el inglés funciona.",
+  "Probar 2 clips de curiosidad del juego ('GTA 6: ¿qué pasa si...?') por canal frente a 2 clips de momentos de streamer, rellenando 'angulo' y 'gracia' en todos."
  ],
- "resumen": "Con 25 Shorts y 0-9 vistas cada uno no hay un ganador claro: concreto y genérico quedan casi iguales, y los Shorts con 0 vistas eran los más nuevos. Diario va algo por delante de Daily, no tocamos los pesos y esta semana probamos concreto contra genérico a la misma edad, más IlloJuan y curiosidad del juego, rellenando streamer y ángulo en todos.",
- "actualizado": "2026-11-25",
- "shorts_analizados": 25
+ "resumen": "Lo que mejor funcionó a 10 h fueron los clips de reacción con una acción clara, como Vegetta con la curiosidad del juego y YourRAGE con un NPC; los datos son muy pocos y no hay un ganador claro. Esta semana cambiamos la forma de medir: deduplicar, comparar siempre a la misma edad y probar título concreto frente a genérico, más curiosidad del juego e IlloJuan.",
+ "actualizado": "2026-11-29",
+ "shorts_analizados": 112
 }
