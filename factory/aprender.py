@@ -123,12 +123,12 @@ Responde SOLO un JSON:
 }}"""
 
 
-def ask_ai(prompt):
-    key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+def ask_ai(prompt, modelo=None, solo_gemini=False):
+    key = "" if solo_gemini else os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if key:
         req = urllib.request.Request(
             "https://api.anthropic.com/v1/messages", method="POST",
-            data=json.dumps({"model": os.environ.get("CLAUDE_MODEL_ANALISIS", "claude-sonnet-5-5"), "max_tokens": 4000,
+            data=json.dumps({"model": modelo or os.environ.get("CLAUDE_MODEL_ANALISIS", "claude-sonnet-5-5"), "max_tokens": 8000,
                              "messages": [{"role": "user", "content": prompt}]}).encode(),
             headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
         try:
@@ -139,7 +139,10 @@ def ask_ai(prompt):
             r = json.loads(raw)
         except Exception:
             raise RuntimeError(f"Claude respondio algo que no es JSON: {raw[:300]!r}")
-        return "".join(b.get("text", "") for b in r.get("content", []))
+        txt = "".join(b.get("text", "") for b in r.get("content", []))
+        if not txt.strip():
+            raise RuntimeError(f"Claude respondio sin texto (stop_reason={r.get('stop_reason')}, bloques={[b.get('type') for b in r.get('content', [])]})")
+        return txt
     gkey = os.environ.get("GEMINI_API_KEY", "").strip()
     if gkey:
         from google import genai
@@ -167,15 +170,18 @@ def main():
         return
     old = json.loads(RECETA.read_text()) if RECETA.exists() else {}
     new = None
-    for intento in range(2):  # si la IA responde vacio o cortado, reintenta una vez
+    planes = [{}, {"modelo": os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")}, {"solo_gemini": True}]
+    for plan in planes:  # Claude grande, luego Claude chico, luego Gemini
+        txt = ""
         try:
-            txt = ask_ai(PROMPT.format(tabla=tabla, receta=json.dumps(old, ensure_ascii=False)))
+            txt = ask_ai(PROMPT.format(tabla=tabla, receta=json.dumps(old, ensure_ascii=False)), **plan)
             i, j = txt.find("{"), txt.rfind("}")
             new = json.loads(txt[i:j + 1])
             break
         except Exception as e:
             print("la IA no devolvio una receta valida:", str(e)[:200], "| respuesta:", (locals().get("txt") or "")[:300])
     if not new:
+        print("::error title=Aprender::La IA no devolvio una receta; se mantiene la del " + str(old.get("actualizado")))
         print("se mantiene la receta anterior")
         return
     new["actualizado"] = datetime.datetime.utcnow().strftime("%Y-%m-%d")
