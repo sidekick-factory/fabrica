@@ -49,14 +49,16 @@ BLOCKED = ["steamy", "sneaky pic", "nsfw", "nude", "naked", "sex", "boob", "thir
            "drunk", "drugs", "weed", "high", "racist", "n word", "slur", "fight irl", "gg ban", "kill myself"]
 CHANNELS = {"en": "daily", "es": "diario"}
 GQL_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko"
+START = time.time()
+DEADLINE = float(os.environ.get("DEADLINE_MINUTES", "150")) * 60  # pasado este tiempo se deja de fabricar y se publica lo hecho
 # "historias": se va a la grabacion del directo y se toma lo que paso antes y despues del clip
 HIST_BEFORE, HIST_AFTER = 240, 60   # segundos antes y despues del momento recortado
 HIST_MIN, HIST_MAX = 50, 172        # duracion de una historia (YouTube Shorts admite hasta 3 min)
 
 
-def run(cmd):
+def run(cmd, timeout=1800):
     print("+", " ".join(map(str, cmd))[:400], flush=True)
-    subprocess.run(list(map(str, cmd)), check=True)
+    subprocess.run(list(map(str, cmd)), check=True, timeout=timeout)  # con limite: una descarga colgada no frena toda la fabrica
 
 
 def ytdlp_json(args):
@@ -123,7 +125,8 @@ def yt_candidates(st):
 def download(c, raw):
     if c.get("vod"):  # trozo de la grabacion del directo en Twitch
         a, b = c["section"]
-        run(["yt-dlp", "-q", "-f", "best[height<=1080]/best", "--download-sections", f"*{a:.0f}-{b:.0f}", "-o", raw, c["url"]])
+        run(["yt-dlp", "-q", "--socket-timeout", "30", "--retries", "2", "-f", "best[height<=1080]/best",
+             "--download-sections", f"*{a:.0f}-{b:.0f}", "-o", raw, c["url"]], timeout=480)
     elif c.get("section"):
         a, b = c["section"]
         run(["yt-dlp", *YT_ARGS, "-q", "-f", "bv*[height<=1080]+ba/b[height<=1080]/b", "--merge-output-format", "mp4",
@@ -518,7 +521,7 @@ def plan_cuts(c, j, words):
 
 def trim(src, start, end, dst):
     run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-to", f"{end:.2f}", "-i", src,
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "aac", "-b:a", "192k", dst])
+         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "16", "-c:a", "aac", "-b:a", "192k", dst])  # archivo intermedio: rapido
 
 
 def trim_multi(src, segs, dst):
@@ -1112,14 +1115,14 @@ def main():
         t0 = time.time()
         for st, c in pool:
             tipo = "historia" if c.get("tipo") == "historia" else "blooper"
-            if time.time() - t0 > JUDGE_MINUTES * 60 or (all(cnt[k] >= cap[k] for k in cnt) and cnt_x >= xq * 2):
+            if time.time() - t0 > JUDGE_MINUTES * 60 or time.time() - START > DEADLINE - 1500 or (all(cnt[k] >= cap[k] for k in cnt) and cnt_x >= xq * 2):
                 break
             lleno = cnt[tipo] >= cap[tipo]
             if lleno and not (cnt_x < xq * 2 and EXP_RE.search(c.get("title") or "")):
                 continue  # con el cupo lleno solo se miran clips que por el titulo parecen un experimento
             if c["id"] in done or per_j.get(st["login"], 0) >= CFG.get("max_per_streamer", 3) * 2:
                 continue
-            if tries.get(st["login"], 0) >= 8:
+            if tries.get(st["login"], 0) >= 6:
                 continue  # no gastar todas las consultas de IA en un solo streamer
             tries[st["login"]] = tries.get(st["login"], 0) + 1
             if any(k in (c["title"] or "").lower() for k in BLOCKED):
@@ -1153,7 +1156,7 @@ def main():
         # 2) se fabrican solo los mejores
         made, per, used = 0, {}, set()
         for sc, st, c in judged:
-            if made >= quota:
+            if made >= quota or time.time() - START > DEADLINE:
                 break
             if per.get(st["login"], 0) >= CFG.get("max_per_streamer", 3) or c.get("base", c["id"]) in used:
                 continue  # no repetir la misma jugada en corto y en largo
@@ -1169,7 +1172,7 @@ def main():
         # extra: hasta N "experimentos" ademas del cupo normal
         extras = 0
         for sc, st, c in judged:
-            if extras >= xq:
+            if extras >= xq or time.time() - START > DEADLINE:
                 break
             if not c.get("experimento") or c.get("base", c["id"]) in used or c["id"] in done:
                 continue
