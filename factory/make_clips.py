@@ -232,7 +232,9 @@ Responde SOLO un JSON:
  "fin": segundo donde termina (justo despues del remate y la reaccion); ideal 45-120 s en total,
  "titulo_en": "titulo en ingles, max 70 caracteres, estilo misterio SIN revelar el final: [Streamer] + quien/que le dijo o le paso + 'this...', ej: 'Kai Cenat's chat asked him to do this...', 'Lacy got a call from Rockstar about this...'; 1-2 emojis de emocion al final, sin hashtags",
  "titulo_es": "lo mismo en espanol natural, molde '[Streamer] + le ha pedido/le ha pasado/le dijo + esto...', ej: 'Silvia le ha pedido a Vegetta que hiciera esto...😊💜', 'IlloJuan le responde de forma epica a un viewer que le dijo esto...'",
- "angulo": "reaccion" | "curiosidad_del_juego" | "fail" | "drama" | "otro" (curiosidad_del_juego = muestra algo sorprendente que se puede hacer en GTA 6),
+ "titulo2_en": "segundo titulo en ingles, estilo DIRECTO (max 55 caracteres, sin emojis ni puntos suspensivos): nombre del streamer + verbo + UNA palabra clave en MAYUSCULAS + 'in GTA 6', ej: 'CaseOh DESTROYS his clean car in GTA 6', 'Kai Cenat gives his HONEST opinion on GTA 6'",
+ "titulo2_es": "lo mismo en espanol, ej: 'AURON compra GTA 6 para regalar', 'Vegetta va al TACON en GTA 6', 'Lo mas CRITICABLE de GTA 6 segun Vegetta'",
+ "angulo": "opinion" | "algo_inesperado" | "reaccion" | "curiosidad_del_juego" | "fail" | "drama" | "otro" (opinion = el streamer opina, critica o compara el juego u otro tema; algo_inesperado = hace dentro del juego algo que nadie esperaba; curiosidad_del_juego = muestra algo sorprendente que se puede hacer en GTA 6),
  "gancho_en": "SIEMPRE: una frase de CONTEXTO (max 60 caracteres) que se muestra arriba los primeros 4 segundos y explica la situacion a alguien que no vio el directo, sin contar el final, ej: 'His chat dared him to rob a bank with a knife', 'His girlfriend is watching his stream right now'",
  "gancho_es": "lo mismo en espanol natural (max 60 caracteres), ej: 'Vegetta esta en un yate grabando con influencers', 'El chat le reto a robar un banco con un cuchillo'",
  "idea_tendencia": numero de la idea en tendencia que este clip cumple (o null si ninguna)
@@ -942,6 +944,8 @@ def judge(st, c):
             return None
         c["tendencia"] = bool(j.get("idea_tendencia"))
         bonus = 1.5 if c["tendencia"] else 0.0  # version propia de una idea viral
+        if j.get("angulo") in ("opinion", "algo_inesperado"):
+            bonus += 0.8  # lo que mas rinde en los canales modelo (ver claude/radar-canales-modelo.md)
         return (j.get("gracioso") or 0) * 0.5 + (j.get("contexto") or 0) * 0.5 + base + 1.0 + bonus
     if c.get("vod"):
         print("descartado: sin IA no se puede armar una historia", cid, flush=True)
@@ -999,8 +1003,10 @@ def process(st, c, manifest):
         name = f"{st['login']}-{cid}-{lang}.mp4"
         render(raw, cam, vw, vh, band, ass, DAY / name)
         ch = CHANNELS[lang]
-        title = clean_title(j.get(f"titulo_{lang}"), st, lang) or make_title(st, c["title"], lang)
-        outputs.append({"file": name, "lang": lang, "channel": ch,
+        # prueba A/B de titulos: la mitad de los clips sale con el estilo "directo" y la otra mitad con "misterio"
+        estilo = "directo" if (sum(map(ord, str(cid))) % 2 and j.get(f"titulo2_{lang}")) else "misterio"
+        title = clean_title(j.get(f"titulo2_{lang}" if estilo == "directo" else f"titulo_{lang}"), st, lang) or make_title(st, c["title"], lang)
+        outputs.append({"file": name, "lang": lang, "channel": ch, "estilo_titulo": estilo,
                         "title": title, "desc": make_desc(st, lang, CH_NAME[ch], (f"youtube.com/{st['youtube']}" if c.get("yt") else None))})
     if not outputs:
         return False
