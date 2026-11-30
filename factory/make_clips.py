@@ -362,7 +362,7 @@ def _gemini_models(client):
 def _ask_gemini(frames, prompt):
     from google import genai
     from google.genai import types
-    client = genai.Client(api_key=GEMINI_KEY)
+    client = genai.Client(api_key=GEMINI_KEY, http_options=types.HttpOptions(timeout=120000))
     parts = [types.Part.from_bytes(data=f, mime_type="image/jpeg") for f in frames] + [prompt]
     last = None
     for model in _gemini_models(client):
@@ -391,7 +391,7 @@ def _ask_claude(frames, prompt):
     content.append({"type": "text", "text": prompt})
     req = urllib.request.Request(
         "https://api.anthropic.com/v1/messages", method="POST",
-        data=json.dumps({"model": CLAUDE_MODEL, "max_tokens": 2500,
+        data=json.dumps({"model": CLAUDE_MODEL, "max_tokens": 8000,
                          "messages": [{"role": "user", "content": content}]}).encode(),
         headers={"x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     r = claude_request(req)
@@ -403,7 +403,7 @@ def _ask_claude(frames, prompt):
 def claude_request(req):
     """Llama a la API de Claude y deja en el registro el motivo exacto si algo sale mal."""
     try:
-        resp = urllib.request.urlopen(req, timeout=90)
+        resp = urllib.request.urlopen(req, timeout=240)
         raw = resp.read()
     except urllib.error.HTTPError as e:
         body = e.read()[:400]
@@ -757,7 +757,7 @@ def translate_batch(texts, src, dst):
         try:
             req = urllib.request.Request(
                 "https://api.anthropic.com/v1/messages", method="POST",
-                data=json.dumps({"model": CLAUDE_MODEL, "max_tokens": 3000,
+                data=json.dumps({"model": CLAUDE_MODEL, "max_tokens": 8000,
                                  "messages": [{"role": "user", "content": prompt}]}).encode(),
                 headers={"x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json"})
             r = claude_request(req)
