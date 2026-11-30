@@ -2,7 +2,7 @@ name: Aprender de los resultados
 
 on:
   schedule:
-    - cron: "7 12 * * *"   # 8:07 en Bolivia, antes de la fabrica
+    - cron: "43 6 * * *"   # 3:43 en Argentina, antes de la fabrica
   workflow_dispatch:
 
 permissions:

@@ -2,7 +2,7 @@ name: Fabrica diaria
 
 on:
   schedule:
-    - cron: "31 12 * * *"   # 8:31 en Bolivia
+    - cron: "7 7 * * *"   # 4:07 en Argentina (lista entre 6:30 y 7:00)
   workflow_dispatch:
     inputs:
       range:
