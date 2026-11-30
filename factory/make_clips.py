@@ -35,7 +35,7 @@ RAW = f"https://raw.githubusercontent.com/{REPO}/gh-pages"
 PAGES = f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"  # se ve en el navegador
 RANGE = os.environ.get("RANGE", "24hr") or "24hr"
 PERIOD = {"24hr": "LAST_DAY", "7d": "LAST_WEEK", "30d": "LAST_MONTH"}.get(RANGE, "LAST_DAY")
-KEEP_DAYS = 7
+KEEP_DAYS = 16  # la reserva guarda hasta 14 dias los aprobados sin subir (ver reserva.py)
 TODAY = datetime.datetime.utcnow().strftime("%Y-%m-%d")
 DAY = SITE / "clips" / TODAY
 WORK = pathlib.Path("work")
@@ -230,6 +230,8 @@ Responde SOLO un JSON:
  "apto_monetizar": true/false (false SOLO si hay desnudos explicitos, sexo mostrado o descrito con detalle, o insultos de odio; la violencia, disparos y peleas DEL JUEGO GTA, groserias normales, gimnasio, ropa ajustada o bromas leves SI son aptos -> true; ante la duda, true),
  "inicio": segundo donde EMPIEZA LA SITUACION (el planteamiento: cuando se presenta que esta pasando o que le dicen), aunque sea 30-90 s antes del remate; nunca empieces en medio de una frase ni justo en el chiste,
  "fin": segundo donde termina (justo despues del remate y la reaccion); ideal 45-120 s en total,
+ "cortes": null, o una lista de 2 a 5 tramos [[inicio, fin], [inicio, fin]] en orden, SOLO cuando el material es largo y tiene tiempos muertos: los tramos que, pegados, cuentan la historia completa (la pregunta o planteamiento, la preparacion, lo que pasa y la reaccion final) saltando lo que sobra; cada tramo de 5 s o mas y cortado en pausas; total entre 45 y 150 s,
+ "experimento": true/false (true si el streamer prueba algo a proposito para ver que pasa en el juego: soltar un animal, provocar a la policia, llevar algo al limite; si es true, los titulos van en forma de pregunta: '¿Qué pasa si sueltas un tigre en la playa de GTA 6?' / 'What happens if you release a tiger on the beach in GTA 6?'),
  "titulo_en": "titulo en ingles, max 70 caracteres, estilo misterio SIN revelar el final: [Streamer] + quien/que le dijo o le paso + 'this...', ej: 'Kai Cenat's chat asked him to do this...', 'Lacy got a call from Rockstar about this...'; 1-2 emojis de emocion al final, sin hashtags",
  "titulo_es": "lo mismo en espanol natural, molde '[Streamer] + le ha pedido/le ha pasado/le dijo + esto...', ej: 'Silvia le ha pedido a Vegetta que hiciera esto...😊💜', 'IlloJuan le responde de forma epica a un viewer que le dijo esto...'",
  "titulo2_en": "segundo titulo en ingles, estilo DIRECTO (max 55 caracteres, sin emojis ni puntos suspensivos): nombre del streamer + verbo + UNA palabra clave en MAYUSCULAS + 'in GTA 6', ej: 'CaseOh DESTROYS his clean car in GTA 6', 'Kai Cenat gives his HONEST opinion on GTA 6'",
@@ -486,9 +488,49 @@ def plan_cut(c, j, words):
     return [round(a, 2), round(b, 2)]
 
 
+def plan_cuts(c, j, words):
+    """Varios tramos que, unidos, cuentan la historia saltando los tiempos muertos. Devuelve [[a, b], ...] o None."""
+    total = float(c.get("seconds") or 60)
+    segs = []
+    try:
+        for a, b in (j.get("cortes") or []):
+            a, b = snap_cut(words, float(a), float(b), total)
+            if b - a >= 4:
+                segs.append([round(a, 2), round(b, 2)])
+    except Exception:
+        return None
+    segs.sort()
+    out = []
+    for a, b in segs:  # sin solaparse
+        if out and a < out[-1][1] + 1.0:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    dur = sum(b - a for a, b in out)
+    if not 2 <= len(out) <= 5 or dur < 40 or dur > HIST_MAX:
+        return None
+    if c.get("vod"):  # tiene que incluir el momento que la gente recorto
+        p0, p1 = c["peak"]
+        if not any(a < p1 and b > p0 for a, b in out):
+            return None
+    return out
+
+
 def trim(src, start, end, dst):
     run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-to", f"{end:.2f}", "-i", src,
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "aac", "-b:a", "192k", dst])
+
+
+def trim_multi(src, segs, dst):
+    """Recorta varios tramos y los pega uno tras otro (historia con cortes)."""
+    parts = []
+    for i, (a, b) in enumerate(segs):
+        p = pathlib.Path(f"{dst}.p{i}.mp4")
+        trim(src, max(a - 0.2, 0), b + 0.3, p)
+        parts.append(p)
+    lst = pathlib.Path(f"{dst}.txt")
+    lst.write_text("".join(f"file '{p.resolve()}'\n" for p in parts))
+    run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", dst])
 
 
 def clean_title(t, st, lang):
@@ -884,7 +926,8 @@ def build_index():
         "<title>Fábrica Sidekick</title><style>body{font-family:system-ui;background:#0b0620;color:#eee;padding:16px}"
         "h2{color:#00e6ff}article{background:#1a1238;border-radius:12px;padding:12px;margin:12px 0}"
         ".v{display:flex;gap:10px;flex-wrap:wrap}video,img{width:220px;border-radius:8px}figure{margin:0;width:220px}"
-        "</style><h1>Fábrica Sidekick</h1>" + "".join(blocks), encoding="utf-8")
+        "</style><h1>Fábrica Sidekick</h1><p><a style='color:#00e6ff' href='reserva.html'>📦 Reserva de clips por subir</a></p>"
+        + "".join(blocks), encoding="utf-8")
 
 
 def build_issue(manifest):
@@ -895,6 +938,8 @@ def build_issue(manifest):
     for i, it in enumerate(manifest, 1):
         tag = " · 🔥 versión propia de una idea viral" if it.get("tendencia") else ""
         tipo = "📖 historia" if it.get("tipo") == "historia" else "⚡ momento corto"
+        tipo += " · 🧪 experimento" if it.get("experimento") else ""
+        tipo += f" · ✂️ {it.get('tramos')} tramos" if (it.get("tramos") or 1) > 1 else ""
         lines.append(f"### {i}. {it['streamer']} · {tipo} · {it.get('segundos') or '?'} s · {it.get('views')} vistas{tag}")
         lines.append(f"![]({RAW}/clips/{TODAY}/{it['id']}-frame.jpg)")
         for o in it["outputs"]:
@@ -906,6 +951,7 @@ def build_issue(manifest):
 
 
 # ---------------- main ----------------
+EXP_RE = re.compile(r"what if|what happens|qu[eé] pasa si|experiment|tigre|tiger|animal|glitch|bug|secret|easter egg|truco|prueba", re.I)
 FUNNY = re.compile(r"\b(ja(ja)+|je(je)+|lol|lmao|wtf|bro|nah|what|que|no+o+|dios|madre)\b", re.I)
 
 
@@ -939,12 +985,14 @@ def judge(st, c):
             print("descartado por la IA (poco gracioso o sin contexto)", cid, flush=True)
             return None
         c["cut"] = plan_cut(c, j, words)
-        if c.get("vod") and not c["cut"]:
+        c["cuts"] = plan_cuts(c, j, words) if c.get("section") else None
+        c["experimento"] = bool(j.get("experimento"))
+        if c.get("vod") and not (c["cut"] or c["cuts"]):
             print("descartado: la IA no encontro una historia completa en el directo", cid, flush=True)
             return None
         c["tendencia"] = bool(j.get("idea_tendencia"))
         bonus = 1.5 if c["tendencia"] else 0.0  # version propia de una idea viral
-        if j.get("angulo") in ("opinion", "algo_inesperado"):
+        if j.get("angulo") in ("opinion", "algo_inesperado") or j.get("experimento"):
             bonus += 0.8  # lo que mas rinde en los canales modelo (ver claude/radar-canales-modelo.md)
         return (j.get("gracioso") or 0) * 0.5 + (j.get("contexto") or 0) * 0.5 + base + 1.0 + bonus
     if c.get("vod"):
@@ -965,8 +1013,18 @@ def process(st, c, manifest):
         download(c, raw)
     j = c.get("ia") or {}
     secs = float(c.get("seconds") or 0)
+    if c.get("cuts"):
+        try:
+            cut = WORK / f"{cid}-cut.mp4"
+            trim_multi(raw, c["cuts"], cut)
+            raw = cut
+            secs = sum(b - a for a, b in c["cuts"])
+        except Exception as e:
+            print("recorte por tramos fallo; se usa un solo tramo:", e)
     try:
-        if c.get("cut"):
+        if str(raw).endswith("-cut.mp4"):
+            a, b = 0.0, 0.0  # ya se recorto por tramos
+        elif c.get("cut"):
             a, b = c["cut"]
         else:
             a, b = float(j.get("inicio") or 0), float(j.get("fin") or 0)
@@ -1005,6 +1063,8 @@ def process(st, c, manifest):
         ch = CHANNELS[lang]
         # prueba A/B de titulos: la mitad de los clips sale con el estilo "directo" y la otra mitad con "misterio"
         estilo = "directo" if (sum(map(ord, str(cid))) % 2 and j.get(f"titulo2_{lang}")) else "misterio"
+        if j.get("experimento"):
+            estilo = "pregunta"  # los experimentos llevan titulo en forma de pregunta
         title = clean_title(j.get(f"titulo2_{lang}" if estilo == "directo" else f"titulo_{lang}"), st, lang) or make_title(st, c["title"], lang)
         outputs.append({"file": name, "lang": lang, "channel": ch, "estilo_titulo": estilo,
                         "title": title, "desc": make_desc(st, lang, CH_NAME[ch], (f"youtube.com/{st['youtube']}" if c.get("yt") else None))})
@@ -1015,6 +1075,7 @@ def process(st, c, manifest):
                      "layout": "cam-arriba" if cam else "completo", "spoken_language": spoken,
                      "ia": j or None, "tendencia": bool(c.get("tendencia")),
                      "tipo": c.get("tipo") or "blooper", "segundos": round(secs),
+                     "experimento": bool(c.get("experimento")), "tramos": len(c.get("cuts") or []) or 1,
                      "game_text": " ".join(w["word"] for w in game_w)[:1500], "streamer_text": " ".join(w["word"] for w in talk)[:1500],
                      "outputs": outputs})
     return True
@@ -1046,13 +1107,15 @@ def main():
         hq = min(int(CFG.get("historias", 3)), quota)  # cuantas "historias" largas por grupo; el resto son momentos cortos
         cap = {"historia": hq * 2, "blooper": max(quota - hq, 1) * 3}
         cnt = {"historia": 0, "blooper": 0}
+        xq, cnt_x = int(CFG.get("experimentos", 2)), 0  # "experimentos" extra (que pasa si...)
         t0 = time.time()
         for st, c in pool:
             tipo = "historia" if c.get("tipo") == "historia" else "blooper"
-            if all(cnt[k] >= cap[k] for k in cnt) or time.time() - t0 > JUDGE_MINUTES * 60:
+            if time.time() - t0 > JUDGE_MINUTES * 60 or (all(cnt[k] >= cap[k] for k in cnt) and cnt_x >= xq * 2):
                 break
-            if cnt[tipo] >= cap[tipo]:
-                continue
+            lleno = cnt[tipo] >= cap[tipo]
+            if lleno and not (cnt_x < xq * 2 and EXP_RE.search(c.get("title") or "")):
+                continue  # con el cupo lleno solo se miran clips que por el titulo parecen un experimento
             if c["id"] in done or per_j.get(st["login"], 0) >= CFG.get("max_per_streamer", 3) * 2:
                 continue
             if any(k in (c["title"] or "").lower() for k in BLOCKED):
@@ -1065,7 +1128,10 @@ def main():
                 continue
             if sc is not None:
                 judged.append((sc, st, c))
-                cnt[tipo] += 1
+                if lleno:
+                    cnt_x += 1
+                else:
+                    cnt[tipo] += 1
                 per_j[st["login"]] = per_j.get(st["login"], 0) + 1
         judged.sort(key=lambda x: -(x[0] + (FOCUS_BONUS if x[1].get("focus") else 0)))
         # al menos 1 "version propia" de una idea viral por grupo, si hay alguna
@@ -1092,6 +1158,21 @@ def main():
                     made += 1
                     used.add(c.get("base", c["id"]))
                     per[st["login"]] = per.get(st["login"], 0) + 1
+                    done.add(c["id"])
+                    mf.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+            except Exception as ex:
+                print("clip fallo", c["id"], ex, flush=True)
+        # extra: hasta N "experimentos" ademas del cupo normal
+        extras = 0
+        for sc, st, c in judged:
+            if extras >= xq:
+                break
+            if not c.get("experimento") or c.get("base", c["id"]) in used or c["id"] in done:
+                continue
+            try:
+                if process(st, c, manifest):
+                    extras += 1
+                    used.add(c.get("base", c["id"]))
                     done.add(c["id"])
                     mf.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
             except Exception as ex:
