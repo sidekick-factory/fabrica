@@ -1,28 +1,28 @@
 {
  "lecciones": [
-  "Antes de decidir, deduplica: el mismo título aparece varias veces (en Diario y Daily, y con horas distintas). Las cifras de 25 Shorts de las reglas no coinciden con las ~100 filas del registro; cuenta cada clip una sola vez.",
-  "Compara solo a la misma edad. A 10-11 h, el mejor dato es Vegetta777 (curiosidad del juego, 5 vistas) y luego YourRAGE (reacción, 4 vistas). Las cifras de 46 h y 141 h no son comparables con las de 10 h.",
-  "Los clips de 141 h con título genérico 'X en GTA 6 😂' tienen muchas vistas, pero son los más viejos. No los uses como prueba de que ese título funciona.",
-  "Un título concreto (persona + acción) sigue siendo la variante a probar, no una regla: concretos y genéricos empatan con los datos actuales.",
-  "Los clips con una acción clara y sorprendente (animal, novia, pelea, coche destrozado) rinden igual o mejor que los genéricos. Sigue subiendo este tipo.",
-  "La nota de gracia de la IA no predijo nada: el clip con gracia 8 tuvo 1 vista a 10,9 h. Rellena 'gracia' y 'angulo' en cada clip, pero no decidas por la nota.",
-  "Diario y Daily no muestran una diferencia clara a la misma edad. Mantén ambos canales y mide por separado.",
-  "Etiqueta siempre el streamer. Los Shorts con '?' no se pueden agrupar y no sirven para comparar.",
-  "Mide vistas por hora a las 24 h en todos los clips nuevos. Con 0-10 vistas por clip, cualquier lectura antes de ese punto es ruido.",
-  "Los ganchos emocionales ('no puede creer 💀', 'lo descubrió 😭') rinden como los descriptivos. Se pueden seguir usando sin preferirlos."
+  "No se puede comparar historia contra blooper: todos los clips tienen tipo=? y seg=?. Hay que registrar tipo y segundos al publicar, o esa comparación seguirá vacía.",
+  "Tampoco se puede decidir entre título misterio y directo: titulo=? en todos y no hay ningún título directo sin emojis. Solo por el texto, los clips tipo 'X le ha pasado esto...😱' (con #gta #gta6) fueron los mejores a ~22 h: 5, 5, 4 y 4 vistas. Eso viene de 4 clips y 1-2 vistas de diferencia, así que es una pista y no una conclusión.",
+  "Misterio frente a resto a ~22 h: en Diario son 12 vistas en 13 clips contra 7 en 16, y 9 de esos 13 tienen 0. No es una ventaja clara. Usa 'misterio' como una de las dos variantes de la prueba, no como regla.",
+  "Compara solo a la misma edad y cuenta cada clip una vez. Muchas filas son el mismo clip en Diario y Daily, o un re-subido ('IlloJuan se cuela en un almacén', 'Osbaldo'). Hay unos 60 clips únicos, no 112.",
+  "Idioma: en parejas del mismo clip a 57-88 h, Diario iguala o supera a Daily (vacas 2 vs 0, flores 2 vs 1, puente 2 vs 0, lancha 2 vs 0). A 22 h pasa al revés, y con el Phantom de Kai gana Daily (3 vs 0). Son 1-2 vistas, así que es empate: mantén los dos canales y mídelos por separado.",
+  "Ángulo: fail y reacción no se distinguen. Hay fails con 4 y 2 vistas (Auron ciclista, Grefg barco) y muchos fails con 0. No elijas el clip por el ángulo, pero rellénalo siempre.",
+  "La nota de gracia no predice nada. Los clips con 7 van de 0 a 4 vistas, y el de 8 de IlloJuan (Momo) sacó 2. No decidas por ella.",
+  "Streamer: no hay patrón fiable. Kai Cenat tiene 8 o más clips recientes con 0 vistas a 88-112 h, y sus clips viejos y genéricos tuvieron 4-10. IlloJuan y Vegetta tienen los picos de 5 vistas, pero con clips sueltos.",
+  "Todo el canal está en 0-5 vistas por clip (como mucho ~0,2 vistas/hora). Con eso, el problema parece de alcance y no del estilo de título. No saques conclusiones de grupos con menos de ~100 vistas en total.",
+  "Los títulos genéricos de ~150 h (4-10 vistas) son los más viejos y no prueban nada. Para comparar, mide vistas por hora a las 24 h en todos los clips nuevos."
  ],
  "evitar": [
-  "Títulos solo en minúsculas y sin emoji, como 'kai cenat gta6 novia' (0 vistas).",
-  "Sacar conclusiones de grupos con menos de unas 100 vistas en total: hoy se separan por 1-2 vistas.",
-  "Comparar clips de edades distintas (10 h contra 46 h o 141 h) sin usar vistas por hora a la misma edad.",
-  "Repetir títulos casi iguales ('Lacy en GTA 6 😂', 'Kai Cenat en GTA 6 😂'): no aportan información nueva.",
-  "Dejar el streamer como '?' o el ángulo como None.",
-  "Subir más clips de un streamer sin medir antes el resultado a 24 h."
+  "Re-subir el mismo título o un clip ya publicado ('IlloJuan se cuela en un almacén', 'Osbaldo', 'La abuela de AuronPlay'): no aporta datos nuevos y duplica filas.",
+  "Publicar sin tipo, seg, titulo, streamer o ángulo rellenos (hoy hay '?' y None): sin eso no se pueden comparar formatos ni estilos.",
+  "Títulos solo en minúsculas y sin emoji, como 'kai cenat gta6 novia' (0 vistas). Ojo: eso no es el estilo 'directo' de la prueba, que debe ser un título cuidado.",
+  "Decidir por la nota de gracia o por el ángulo: ninguno se relaciona con las vistas.",
+  "Comparar clips de edades distintas (22 h contra 57, 88 o 152 h) sin pasar a vistas por hora.",
+  "Subir más clips de Kai Cenat solo porque tuvo 10 vistas en un clip genérico viejo: sus 8 clips recientes están en 0."
  ],
  "peso_streamer": {
   "lacy": 1.0,
-  "kaicenat": 1.0,
-  "illojuan": 1.0,
+  "kaicenat": 0.9,
+  "illojuan": 1.1,
   "vegetta777": 1.0,
   "yourragegaming": 1.0,
   "auronplay": 1.0,
@@ -30,11 +30,11 @@
   "elmariana": 1.0
  },
  "pruebas": [
-  "Mismo clip, mismo canal: título concreto frente a genérico, 6 clips por variante, publicados en horarios parecidos y sin repetir títulos. Medir vistas por hora a las 24 h.",
-  "Subir 3 clips de IlloJuan a Diario y 3 a Daily con título concreto, para comprobar si su 9 de Diario fue casualidad y si el inglés funciona.",
-  "Probar 2 clips de curiosidad del juego ('GTA 6: ¿qué pasa si...?') por canal frente a 2 clips de momentos de streamer, rellenando 'angulo' y 'gracia' en todos."
+  "Formato: por canal, 3 historias (60-170 s, con planteamiento y remate) y 3 bloopers del mismo streamer, con el mismo estilo de título, a horas parecidas. Rellenar tipo y seg. Medir vistas por hora a las 24 h, cada canal por separado.",
+  "Estilo de título: 6 clips con título misterio ('X le ha pasado esto...') y 6 con título directo ('X hace ALGO en GTA 6', sin emojis), sin repetir clips ni títulos. Reparte los dos estilos entre Diario y Daily y entre los mismos streamers.",
+  "Curiosidad del juego: 2 clips por canal frente a 2 de momento de streamer (Vegetta y IlloJuan por ser los que más sacaron), rellenando angulo y gracia en todos."
  ],
- "resumen": "Lo que mejor funcionó a 10 h fueron los clips de reacción con una acción clara, como Vegetta con la curiosidad del juego y YourRAGE con un NPC; los datos son muy pocos y no hay un ganador claro. Esta semana cambiamos la forma de medir: deduplicar, comparar siempre a la misma edad y probar título concreto frente a genérico, más curiosidad del juego e IlloJuan.",
- "actualizado": "2026-11-29",
- "shorts_analizados": 112
+ "resumen": "Hoy no podemos decir si funciona mejor historia o blooper, ni misterio o directo, porque ningún clip tiene esos datos etiquetados. Solo se ve una pista débil a favor de los títulos tipo 'le ha pasado esto...', pero con 4-5 vistas como máximo es ruido. Lo que cambia: etiquetar tipo, segundos y estilo en cada clip, no repetir clips y probar historia contra blooper y misterio contra directo con 6 clips por variante, midiendo a las 24 h.",
+ "actualizado": "2026-11-30",
+ "shorts_analizados": 116
 }
