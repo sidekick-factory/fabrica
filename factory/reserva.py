@@ -17,6 +17,29 @@ SITE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "site")
 REPO = os.environ.get("GITHUB_REPOSITORY", "sidekick-factory/fabrica")
 KEEP = {"pendiente": 14, "subido": 2, "privado": 2, "no": 3}
 MAX_FILES = 24
+# 30-nov: Stephano elige en Studio (Ajustes → Reservas) cuántos días se guarda cada cosa. Studio lo escribe en el issue con la
+# etiqueta "studio" (un bloque ```json). Siempre dentro de estos tramos: la galería de GitHub tiene espacio limitado.
+TRAMOS = {"pendiente": (3, 14), "subido": (1, 7), "privado": (1, 7), "no": (1, 7)}
+
+
+def ajustes_de_studio():
+    try:
+        out = subprocess.run(["gh", "issue", "list", "--repo", REPO, "--label", "studio", "--state", "open", "--limit", "1",
+                              "--json", "body"], capture_output=True, text=True, check=True).stdout
+        body = (json.loads(out) or [{}])[0].get("body") or ""
+        m = re.search(r"```json\s*(\{.*?\})\s*```", body, re.S)
+        return json.loads(m.group(1)) if m else {}
+    except Exception as e:
+        print("sin ajustes de Studio (se usan los de siempre):", e)
+        return {}
+
+
+def aplicar_ajustes(cfg):
+    dias = (cfg or {}).get("reserva") or {}
+    for k, (lo, hi) in TRAMOS.items():
+        v = dias.get("subido" if k == "privado" else k)
+        if isinstance(v, int) and not isinstance(v, bool):
+            KEEP[k] = max(lo, min(hi, v))
 CH_NAME = {"daily": "Sidekick Daily", "diario": "Sidekick Diario"}
 LINE = re.compile(r"^- \[(?P<x>[ xX])\] `(?P<day>\d{4}-\d\d-\d\d)/(?P<file>[^`|]+)\|(?P<ch>daily|diario)`(?P<rest>.*)$", re.M)
 
@@ -47,6 +70,8 @@ def main():
     if not clips.exists():
         return
     today = datetime.datetime.utcnow().date()
+    aplicar_ajustes(ajustes_de_studio())
+    print("dias que se guarda cada cosa:", KEEP)
     try:
         st = estados()
     except Exception as e:  # sin las listas no se sabe que esta subido: solo se borra lo muy viejo
