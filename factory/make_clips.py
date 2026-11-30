@@ -432,7 +432,7 @@ def ai_judge(path, st, c, words):
                  "sin empezar ni terminar a mitad de una idea. Si en la ventana no hay una historia que se entienda sola, pon historia_completa=false.\n")
     prompt = JUDGE_PROMPT.format(n=len(frames), step=step, name=st["name"], receta=receta_text(), tendencias=tendencias_text(),
                                  title=(c.get("title") or "").replace('"', "'"), extra=extra,
-                                 transcript=transcript_text(words, 9000 if hist else 2500))
+                                 transcript=transcript_text(words, 20000 if c.get("section") else 2500))
     AI["calls"] += 1
     providers = {"gemini": (_ask_gemini, GEMINI_KEY), "claude": (_ask_claude, ANTHROPIC_KEY)}
     for name in AI_ORDER:
@@ -1108,6 +1108,7 @@ def main():
         cap = {"historia": hq * 2, "blooper": max(quota - hq, 1) * 3}
         cnt = {"historia": 0, "blooper": 0}
         xq, cnt_x = int(CFG.get("experimentos", 2)), 0  # "experimentos" extra (que pasa si...)
+        tries = {}
         t0 = time.time()
         for st, c in pool:
             tipo = "historia" if c.get("tipo") == "historia" else "blooper"
@@ -1118,6 +1119,9 @@ def main():
                 continue  # con el cupo lleno solo se miran clips que por el titulo parecen un experimento
             if c["id"] in done or per_j.get(st["login"], 0) >= CFG.get("max_per_streamer", 3) * 2:
                 continue
+            if tries.get(st["login"], 0) >= 8:
+                continue  # no gastar todas las consultas de IA en un solo streamer
+            tries[st["login"]] = tries.get(st["login"], 0) + 1
             if any(k in (c["title"] or "").lower() for k in BLOCKED):
                 print("descartado por tema sensible:", c["title"])
                 continue
