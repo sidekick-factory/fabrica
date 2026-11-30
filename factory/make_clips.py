@@ -19,6 +19,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+import threading
 import sys
 import time
 import urllib.error
@@ -62,7 +63,11 @@ def run(cmd, timeout=1800):
 
 
 def ytdlp_json(args):
-    r = subprocess.run(["yt-dlp", *args], capture_output=True, text=True)
+    try:
+        r = subprocess.run(["yt-dlp", *args], capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        print("yt-dlp tardo demasiado:", " ".join(args)[-120:], flush=True)
+        return None
     if r.returncode:
         print(r.stderr[-1500:])
         return None
@@ -137,7 +142,7 @@ def download(c, raw):
 
 def candidates(st):
     yt = []
-    if st.get("youtube"):
+    if st.get("youtube") and CFG.get("usar_youtube"):  # YouTube bloquea las descargas desde la nube: apagado salvo que se encienda en streamers.json
         try:
             yt = yt_candidates(st)
         except Exception as e:
@@ -1097,6 +1102,29 @@ def main():
     manifest = json.loads(mf.read_text()) if mf.exists() else []
     done = {m["id"] for m in manifest}
     before = set(done)  # clips de corridas anteriores del mismo dia (ya estan en otra lista)
+    cerrado = threading.Lock()
+
+    def cerrar():
+        """Guarda lo hecho y arma la lista del dia. Una sola vez, la llame el final normal o el vigilante."""
+        if not cerrado.acquire(blocking=False):
+            return
+        mf.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+        build_index()
+        new = [m for m in manifest if m["id"] not in before]
+        pathlib.Path("issue.md").write_text(build_issue(new), encoding="utf-8")
+        pathlib.Path("new_count").write_text(str(len(new)))
+        print(f"listo: {len(manifest)} clips en {DAY}", flush=True)
+
+    def vigilante():
+        # Si algo se cuelga (una descarga, la IA, la transcripcion), a la hora tope + 15 min se publica lo hecho y se termina.
+        # Asi la corrida nunca llega al limite de GitHub y siempre hay lista del dia.
+        time.sleep(max(0, DEADLINE + 900 - (time.time() - START)))
+        print("::warning::La fabrica paso la hora tope: se publica lo hecho y se corta aqui", flush=True)
+        try:
+            cerrar()
+        finally:
+            os._exit(0)
+    threading.Thread(target=vigilante, daemon=True).start()
     for group, quota in CFG["daily"].items():
         pool = []
         for st in [s for s in CFG["streamers"] if s["group"] == group]:
@@ -1184,12 +1212,7 @@ def main():
                     mf.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
             except Exception as ex:
                 print("clip fallo", c["id"], ex, flush=True)
-    mf.write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
-    build_index()
-    new = [m for m in manifest if m["id"] not in before]
-    pathlib.Path("issue.md").write_text(build_issue(new), encoding="utf-8")
-    pathlib.Path("new_count").write_text(str(len(new)))
-    print(f"listo: {len(manifest)} clips en {DAY}")
+    cerrar()
 
 
 if __name__ == "__main__":
