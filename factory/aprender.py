@@ -15,6 +15,7 @@ import os
 import pathlib
 import re
 import subprocess
+import sys
 import urllib.error
 import urllib.request
 
@@ -22,6 +23,8 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "sidekick-factory/fabrica")
 ROOT = pathlib.Path(__file__).parent
 RECETA = ROOT / "receta.json"
 HIST = ROOT / "historial.json"
+ESTADO = ROOT / "estado.json"  # 30-nov: cuándo se leyeron las vistas por última vez (Studio dice «actualizado hace X h»)
+SOLO_VISTAS = "--solo-vistas" in sys.argv  # cada 3 h: solo vistas de YouTube, sin IA (no gasta)
 RAW = f"https://raw.githubusercontent.com/{REPO}/gh-pages/clips"
 OK = re.compile(r"^- \[[xX]\] `(?P<day>[^/`]+)/(?P<file>[^`|]+)\|(?P<ch>daily|diario)` ✅ https://youtube\.com/shorts/(?P<vid>[\w-]+)(?P<rest>.*)$", re.M)
 
@@ -163,6 +166,10 @@ def main():
     hist = collect()
     add_stats(hist)
     HIST.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
+    ESTADO.write_text(json.dumps({"vistas_al": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "shorts": len(hist)}, indent=1))
+    if SOLO_VISTAS:
+        print("vistas al dia:", len(hist), "Shorts (sin IA)")
+        return
     rows = sorted(hist.values(), key=lambda r: -(r.get("views", 0) / max(r.get("hours", 1), 1)))
     tabla = "\n".join(
         f"- [{r['channel']}] vistas={r.get('views', '?')} horas={r.get('hours', '?')} likes={r.get('likes', '?')} "
