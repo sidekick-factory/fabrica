@@ -231,7 +231,7 @@ Responde SOLO un JSON:
  "inicio": segundo donde EMPIEZA LA SITUACION (el planteamiento: cuando se presenta que esta pasando o que le dicen), aunque sea 30-90 s antes del remate; nunca empieces en medio de una frase ni justo en el chiste,
  "fin": segundo donde termina (justo despues del remate y la reaccion); ideal 45-120 s en total,
  "cortes": null, o una lista de 2 a 5 tramos [[inicio, fin], [inicio, fin]] en orden, SOLO cuando el material es largo y tiene tiempos muertos: los tramos que, pegados, cuentan la historia completa (la pregunta o planteamiento, la preparacion, lo que pasa y la reaccion final) saltando lo que sobra; cada tramo de 5 s o mas y cortado en pausas; total entre 45 y 150 s,
- "experimento": true/false (true si el streamer prueba algo a proposito para ver que pasa en el juego: soltar un animal, provocar a la policia, llevar algo al limite; si es true, los titulos van en forma de pregunta: '¿Qué pasa si sueltas un tigre en la playa de GTA 6?' / 'What happens if you release a tiger on the beach in GTA 6?'),
+ "experimento": true/false (true si el streamer prueba algo a proposito para ver que pasa en el juego: soltar un animal, provocar a la policia, llevar algo al limite; tambien si muestra un secreto, un misterio, el limite del mapa, un detalle curioso del juego o lo compara con otro GTA. Si es true, los titulos copian el molde del canal gta2025 (millones de vistas por Short): en minusculas, empiezan con 'si...', 'nunca...', 'sera posible...' o 'que pasa si...', cuentan la prueba SIN decir el resultado y terminan con 'en GTA 6', ej: 'si caemos sobre el cableado electrico en GTA 6', 'nunca subas a este faro a las 2 de la mañana en GTA 6', 'sera posible escapar del npc inmortal en GTA 6', 'que pasa si sueltas un tigre en la playa de GTA 6'; en ingles: 'what happens if you fall on the power lines in GTA 6', 'never climb this lighthouse at 2 AM in GTA 6'),
  "titulo_en": "titulo en ingles, max 70 caracteres, estilo misterio SIN revelar el final: [Streamer] + quien/que le dijo o le paso + 'this...', ej: 'Kai Cenat's chat asked him to do this...', 'Lacy got a call from Rockstar about this...'; 1-2 emojis de emocion al final, sin hashtags",
  "titulo_es": "lo mismo en espanol natural, molde '[Streamer] + le ha pedido/le ha pasado/le dijo + esto...', ej: 'Silvia le ha pedido a Vegetta que hiciera esto...😊💜', 'IlloJuan le responde de forma epica a un viewer que le dijo esto...'",
  "titulo2_en": "segundo titulo en ingles, estilo DIRECTO (max 55 caracteres, sin emojis ni puntos suspensivos): nombre del streamer + verbo + UNA palabra clave en MAYUSCULAS + 'in GTA 6', ej: 'CaseOh DESTROYS his clean car in GTA 6', 'Kai Cenat gives his HONEST opinion on GTA 6'",
@@ -246,7 +246,7 @@ Si el clip muestra una mecanica curiosa del juego, usa el formato pregunta: "GTA
 {tendencias}{receta}"""
 
 AI = {"calls": 0, "fails": 0, "off": False, "gemini_models": None}
-AI_MAX_CALLS = int(os.environ.get("AI_MAX_CALLS", "45"))  # tope de consultas por corrida (cuida el cupo y los $)
+AI_MAX_CALLS = int(os.environ.get("AI_MAX_CALLS", "70"))  # tope de consultas por corrida (cuida el cupo y los $)
 AI_ORDER = [x for x in os.environ.get("AI_ORDER", "claude,gemini").split(",") if x]  # Claude primero (preciso), Gemini gratis de respaldo
 RECETA_FILE = ROOT / "receta.json"
 RECETA = json.loads(RECETA_FILE.read_text()) if RECETA_FILE.exists() else {}
@@ -951,7 +951,7 @@ def build_issue(manifest):
 
 
 # ---------------- main ----------------
-EXP_RE = re.compile(r"what if|what happens|qu[eé] pasa si|experiment|tigre|tiger|animal|glitch|bug|secret|easter egg|truco|prueba", re.I)
+EXP_RE = re.compile(r"what if|what happens|qu[eé] pasa si|experiment|tigre|tiger|animal|glitch|bug|secret|easter egg|truco|prueba|misterio|mystery|l[ií]mite|mapa|ovni|ufo|fantasma|ghost|gta ?[345v]", re.I)
 FUNNY = re.compile(r"\b(ja(ja)+|je(je)+|lol|lmao|wtf|bro|nah|what|que|no+o+|dios|madre)\b", re.I)
 
 
@@ -992,7 +992,7 @@ def judge(st, c):
             return None
         c["tendencia"] = bool(j.get("idea_tendencia"))
         bonus = 1.5 if c["tendencia"] else 0.0  # version propia de una idea viral
-        if j.get("angulo") in ("opinion", "algo_inesperado") or j.get("experimento"):
+        if j.get("angulo") in ("opinion", "algo_inesperado", "curiosidad_del_juego") or j.get("experimento"):
             bonus += 0.8  # lo que mas rinde en los canales modelo (ver claude/radar-canales-modelo.md)
         return (j.get("gracioso") or 0) * 0.5 + (j.get("contexto") or 0) * 0.5 + base + 1.0 + bonus
     if c.get("vod"):
