@@ -2,8 +2,16 @@ name: Aprender de los resultados
 
 on:
   schedule:
-    - cron: "43 6 * * *"   # 3:43 en Argentina, antes de la fabrica
+    - cron: "43 6 * * *"    # 3:43 en Argentina, antes de la fabrica: vistas + la IA aprende (receta)
+    - cron: "13 */3 * * *"  # cada 3 h: solo vistas de YouTube, sin IA (no gasta); Studio dice «actualizado hace X h»
+  issues:
+    types: [edited]         # «Actualizar ahora» en Studio: edita el issue con la etiqueta "studio"
   workflow_dispatch:
+    inputs:
+      completo:
+        description: "Tambien que la IA aprenda (receta)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -13,6 +21,7 @@ concurrency: aprender
 
 jobs:
   aprender:
+    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'studio')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,10 +37,11 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python factory/aprender.py
+        # completo solo a las 3:43 o si se pide a mano; el resto, solo vistas
+        run: python factory/aprender.py ${{ (github.event.schedule == '43 6 * * *' || github.event.inputs.completo == 'true') && '' || '--solo-vistas' }}
       - name: Guardar lo aprendido
         run: |
           git config user.name "fabrica-bot"
           git config user.email "fabrica-bot@users.noreply.github.com"
-          git add factory/receta.json factory/historial.json
-          git diff --cached --quiet || (git commit -m "La fabrica aprendio de los resultados" && git push)
+          git add factory/receta.json factory/historial.json factory/estado.json
+          git diff --cached --quiet || (git commit -m "La fabrica aprendio de los resultados" && (git push || (git pull --rebase && git push)))
