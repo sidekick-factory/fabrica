@@ -95,6 +95,22 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python factory/make_clips.py site
 
+      - name: Achicar videos grandes sin perder calidad (GitHub no acepta archivos de mas de 100 MB)
+        run: |
+          # 1) Recomprimir con calidad alta (crf 20, preset medium): en Shorts casi no se nota y suele bajar mucho el peso.
+          # 2) Solo si sigue pasando de 95 MB: dos pasadas apuntando a 92 MB (lo mas nitido que cabe).
+          find site/clips -name '*.mp4' -size +95M | while read f; do
+            t="${f%.mp4}.tmp.mp4"
+            ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 160k -movflags +faststart "$t" && mv "$t" "$f"
+            if [ "$(stat -c %s "$f")" -gt 99614720 ]; then
+              d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+              kbps=$(python3 -c "print(max(1000, int(92*8*1024/float('$d')) - 170))")
+              ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset medium -b:v ${kbps}k -pass 1 -passlogfile /tmp/p2 -an -f mp4 /dev/null
+              ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset medium -b:v ${kbps}k -pass 2 -passlogfile /tmp/p2 -c:a aac -b:a 160k -movflags +faststart "$t" && mv "$t" "$f"
+            fi
+            echo "achicado: $f -> $(du -m "$f" | cut -f1) MB"
+          done
+
       - name: Publicar galeria
         uses: peaceiris/actions-gh-pages@v4
         with:
