@@ -35,8 +35,10 @@ jobs:
           # (Mira la lista y no solo si "termino bien": una corrida puede terminar bien sin dejar lista.)
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "saltar=false" >> $GITHUB_OUTPUT; exit 0; fi
           desde=$(date -u -d "$(TZ=America/Argentina/Buenos_Aires date +%Y-%m-%d) 03:00" +%Y-%m-%dT%H:%M:%SZ)
-          n=$(gh api "repos/${{ github.repository }}/issues?labels=aprobacion&state=all&per_page=10" --jq "[.[] | select(.created_at >= \"$desde\")] | length")
-          echo "Listas de hoy (desde $desde): $n"
+          hoy=$(date -u +%F)
+          # cuenta las listas DE HOY por su titulo (una lista recuperada de ayer, creada hoy, no cuenta)
+          n=$(gh api "repos/${{ github.repository }}/issues?labels=aprobacion&state=all&per_page=10" --jq "[.[] | select(.created_at >= \"$desde\" and (.title | startswith(\"Aprobar clips $hoy\")))] | length")
+          echo "Listas de hoy ($hoy): $n"
           if [ "$n" -gt 0 ]; then echo "saltar=true" >> $GITHUB_OUTPUT; else echo "saltar=false" >> $GITHUB_OUTPUT; fi
 
   clips:
@@ -62,6 +64,15 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core tesseract-ocr
           pip install -q -r requirements.txt
 
+      - name: Chequeo rapido (Twitch, IA y disco)
+        # 1-2 minutos: si algo esencial no responde se avisa AHORA (y el turno siguiente vuelve a probar),
+        # en vez de descubrirlo despues de 2 horas y media
+        timeout-minutes: 5
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python factory/chequeo.py
+
       - name: Aligerar la galeria (que el envio no sea demasiado grande)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -74,6 +85,44 @@ jobs:
               -c:a copy -movflags +faststart "${f%.mp4}.tmp.mp4" && mv "${f%.mp4}.tmp.mp4" "$f"
           done
           du -sh site || true
+
+      - name: Seguir desde lo que dejo una corrida que fallo (ultimas 24 h)
+        # Si una corrida reciente fallo, dejo guardados sus clips (paso final de abajo): se recuperan, se sigue en SU dia
+        # (aunque ya sea otro dia en UTC) y no se rehacen.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R: ${{ github.repository }}
+        run: |
+          echo "DIA=$(date -u +%F)" >> $GITHUB_ENV
+          desde=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          ids=$(gh run list -R "$R" --workflow fabrica.yml --branch main -L 10 --json databaseId,createdAt,conclusion \
+                 --jq ".[] | select(.createdAt >= \"$desde\" and .conclusion != \"success\" and .conclusion != \"\") | .databaseId")
+          for id in $ids; do   # de la mas nueva a la mas vieja: la primera que haya dejado algo guardado
+            rm -rf recuperado
+            gh run download "$id" -R "$R" -p 'hoy-*' -D recuperado 2>/dev/null || continue
+            art=$(ls -d recuperado/hoy-* 2>/dev/null | sort | tail -1); [ -n "$art" ] || continue
+            dia=$(basename "$art" | cut -c5-14)
+            n=$(gh api "repos/$R/issues?labels=aprobacion&state=all&per_page=10" --jq "[.[] | select(.created_at >= \"${dia}T00:00:00Z\")] | length")
+            if [ "$n" -gt 0 ]; then echo "ya hay lista de $dia: no se recupera nada"; exit 0; fi
+            mkdir -p "site/clips/$dia"
+            cp -n "$art"/*.mp4 "$art"/*.jpg "site/clips/$dia/" 2>/dev/null || true
+            # se unen los dos manifest por id (el de la galeria y el guardado): no se pierde ningun clip
+            python3 - "$art/manifest.json" "site/clips/$dia/manifest.json" <<'PY'
+          import json, pathlib, sys
+          a, b = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          viejo = json.loads(b.read_text()) if b.exists() else []
+          nuevo = json.loads(a.read_text()) if a.exists() else []
+          ids = {m["id"] for m in viejo}
+          b.write_text(json.dumps(viejo + [m for m in nuevo if m["id"] not in ids], ensure_ascii=False, indent=1))
+          PY
+            echo "DIA=$dia" >> $GITHUB_ENV
+            echo "DIA_FORZADO=$dia" >> $GITHUB_ENV
+            echo "RECUPERADO=si" >> $GITHUB_ENV
+            echo "recuperado de la corrida $id: $(ls "$art" | grep -c mp4) videos del $dia"
+            exit 0
+          done
+          echo "no hay nada guardado de corridas fallidas recientes"
 
       - uses: actions/cache@v4
         with:
@@ -108,7 +157,14 @@ jobs:
               ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset medium -b:v ${kbps}k -pass 1 -passlogfile /tmp/p2 -an -f mp4 /dev/null
               ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset medium -b:v ${kbps}k -pass 2 -passlogfile /tmp/p2 -c:a aac -b:a 160k -movflags +faststart "$t" && mv "$t" "$f"
             fi
-            echo "achicado: $f -> $(du -m "$f" | cut -f1) MB"
+            if [ "$(stat -c %s "$f")" -gt 103809024 ]; then
+              echo "::warning::$f sigue pasando de 99 MB: se quita para que el resto se publique"; rm -f "$f"
+              # y se saca de la lista del dia, para que no quede un clip roto para aprobar
+              [ -f issue.md ] && grep -vF "$(basename "$f")" issue.md > issue.tmp && mv issue.tmp issue.md
+              grep -q '^- \[ \] `20' issue.md 2>/dev/null || echo 0 > new_count   # si no quedo nada para aprobar, no se abre lista vacia
+            else
+              echo "achicado: $f -> $(du -m "$f" | cut -f1) MB"
+            fi
           done
 
       - name: Publicar galeria
@@ -125,7 +181,7 @@ jobs:
           sleep 20
           gh label create aprobacion --color 9B28F0 --force
           if [ "$(cat new_count)" != "0" ]; then
-            gh issue create --title "Aprobar clips $(date -u +'%F %H:%M') UTC" --body-file issue.md --label aprobacion
+            gh issue create --title "Aprobar clips ${DIA_FORZADO:-$(date -u +%F)} $(date -u +%H:%M) UTC" --body-file issue.md --label aprobacion
           fi
 
       - name: Reintentar subidas que quedaron pendientes por el tope diario
@@ -135,3 +191,17 @@ jobs:
           for n in $(gh issue list --label aprobacion --state open --json number,body --jq '.[] | select(.body | test("⏳|exceeded")) | .number'); do
             gh workflow run subir.yml -f issue=$n
           done
+
+      - name: Guardar lo hecho para el reintento (solo si algo fallo)
+        if: (failure() || cancelled()) && env.DIA != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoy-${{ env.DIA }}-${{ github.run_attempt }}
+          path: |
+            site/clips/${{ env.DIA }}/*.mp4
+            site/clips/${{ env.DIA }}/*.jpg
+            site/clips/${{ env.DIA }}/manifest.json
+          retention-days: 2
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: ignore
