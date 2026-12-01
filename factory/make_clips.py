@@ -37,7 +37,8 @@ PAGES = f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"  # se ve 
 RANGE = os.environ.get("RANGE", "24hr") or "24hr"
 PERIOD = {"24hr": "LAST_DAY", "7d": "LAST_WEEK", "30d": "LAST_MONTH"}.get(RANGE, "LAST_DAY")
 KEEP_DAYS = 16  # la reserva guarda hasta 14 dias los aprobados sin subir (ver reserva.py)
-TODAY = datetime.datetime.utcnow().strftime("%Y-%m-%d")
+# DIA_FORZADO: al seguir lo de una corrida que fallo, se trabaja en SU dia (aunque ya sea otro dia en UTC)
+TODAY = os.environ.get("DIA_FORZADO") or datetime.datetime.utcnow().strftime("%Y-%m-%d")
 DAY = SITE / "clips" / TODAY
 WORK = pathlib.Path("work")
 W, H, HALF = 1080, 1920, 960
@@ -854,6 +855,52 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------------- 6. armar el video vertical ----------------
+PESO_MAX = 95 * 1024 * 1024   # GitHub no acepta archivos de mas de 100 MB: cada video sale por debajo de 95 MB
+PESO_OBJETIVO_MB = 88          # al fabricar se apunta a este peso como maximo (calidad alta, sin pasarse)
+
+
+def duracion(path):
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                           capture_output=True, text=True, timeout=60)
+        return float(r.stdout.strip() or 0)
+    except Exception:
+        return 0.0
+
+
+def tope_kbps(segundos, objetivo_mb=PESO_OBJETIVO_MB, audio_kbps=192):
+    """Bitrate de video maximo para que el archivo quede por debajo de objetivo_mb (con el tope de calidad de siempre: 6 Mbps)."""
+    if segundos <= 0:
+        return 6000
+    return max(1500, min(6000, int(objetivo_mb * 8 * 1024 / segundos) - audio_kbps - 40))
+
+
+def ajustar_peso(path):
+    """Si un video igual paso de 95 MB, se rehace en dos pasadas apuntando a 90 MB (lo mas nitido que cabe).
+    Devuelve False si no hubo forma: ese clip se descarta y los demas siguen (un clip no tira abajo la lista)."""
+    path = pathlib.Path(path)
+    if path.stat().st_size <= PESO_MAX:
+        return True
+    print(f"video pesado ({path.stat().st_size // 1048576} MB): se rehace en dos pasadas", path.name, flush=True)
+    kbps = tope_kbps(duracion(path), objetivo_mb=90, audio_kbps=160)
+    tmp, log = path.with_suffix(".tmp.mp4"), WORK / "pasada"
+    try:
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbps}k",
+             "-pass", "1", "-passlogfile", log, "-an", "-f", "mp4", os.devnull])
+        run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbps}k",
+             "-pass", "2", "-passlogfile", log, "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", tmp])
+        tmp.replace(path)
+    except Exception as e:
+        print("no se pudo achicar", path.name, e, flush=True)
+    finally:
+        tmp.unlink(missing_ok=True)
+    if path.stat().st_size <= PESO_MAX:
+        return True
+    print("::warning::Video demasiado pesado aun achicado; se descarta:", path.name, flush=True)
+    path.unlink(missing_ok=True)
+    return False
+
+
 def render(src, cam, vw, vh, band, ass, dst):
     bx0, by0, bx1, by1 = band
     if cam:
@@ -877,10 +924,13 @@ def render(src, cam, vw, vh, band, ass, dst):
                  f"[c2]scale={W}:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v]")
     graph = graph.replace(f"scale={W}:{HALF}", f"scale={W}:{HALF}:flags=lanczos")
     graph += f";[v]unsharp=5:5:0.6:5:5:0.0,subtitles={ass.as_posix()}[out]"
+    # Calidad alta (crf 20) con un techo de bitrate que depende de la duracion: asi el video nunca pasa de ~88 MB
+    kbps = tope_kbps(min(duracion(src) or 150, 150))
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-filter_complex", graph,
          "-map", "[out]", "-map", "0:a?", "-c:v", "libx264", "-preset", "fast", "-crf", "20",
-         "-maxrate", "6M", "-bufsize", "12M",
+         "-maxrate", f"{kbps}k", "-bufsize", f"{kbps * 2}k",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", "150", dst])
+    return ajustar_peso(dst)
 
 
 # ---------------- 7. titulos y descripciones ----------------
@@ -1067,7 +1117,12 @@ def process(st, c, manifest):
         ass = WORK / f"{cid}-{lang}.ass"
         write_ass(ass, top, game, y_top, y_game, hook=(j.get(f"gancho_{lang}") or "").strip() or None)
         name = f"{st['login']}-{cid}-{lang}.mp4"
-        render(raw, cam, vw, vh, band, ass, DAY / name)
+        try:
+            if not render(raw, cam, vw, vh, band, ass, DAY / name):
+                continue  # ese idioma no se pudo dejar liviano: los demas siguen
+        except Exception as e:
+            print("render fallo", name, e, flush=True)
+            continue
         ch = CHANNELS[lang]
         # prueba A/B de titulos: la mitad de los clips sale con el estilo "directo" y la otra mitad con "misterio"
         estilo = "directo" if (sum(map(ord, str(cid))) % 2 and j.get(f"titulo2_{lang}")) else "misterio"
@@ -1102,6 +1157,9 @@ def main():
     manifest = json.loads(mf.read_text()) if mf.exists() else []
     done = {m["id"] for m in manifest}
     before = set(done)  # clips de corridas anteriores del mismo dia (ya estan en otra lista)
+    if os.environ.get("RECUPERADO") == "si":
+        before = set()  # lo recuperado de una corrida que fallo no llego a ninguna lista: va en la de hoy
+        print("se sigue desde lo que dejo la corrida anterior:", len(done), "clips", flush=True)
     cerrado = threading.Lock()
 
     def cerrar():
