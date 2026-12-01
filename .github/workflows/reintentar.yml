@@ -1,0 +1,25 @@
+name: Reintentar fabrica
+
+# Kresko Studio → boton «Reintentar»: escribe "/reintentar" en el issue con etiqueta «studio».
+# Este workflow chico (sin secretos) solo lanza la fabrica si lo pide el dueno del repo en ese issue.
+# Va aparte de fabrica.yml para que ningun comentario ajeno entre en la fila de la fabrica.
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  lanzar:
+    if: >-
+      startsWith(github.event.comment.body, '/reintentar') &&
+      github.event.comment.author_association == 'OWNER' &&
+      contains(github.event.issue.labels.*.name, 'studio')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: gh workflow run fabrica.yml -R "$REPO"
