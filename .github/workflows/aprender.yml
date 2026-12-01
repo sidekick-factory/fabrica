@@ -2,7 +2,7 @@ name: Aprender de los resultados
 
 on:
   schedule:
-    - cron: "43 6 * * *"    # 3:43 en Argentina, antes de la fabrica: vistas + la IA aprende (receta)
+    - cron: "43 2 * * *"    # 23:43 en Argentina, antes de la fabrica: vistas + la IA aprende (receta)
     - cron: "13 */3 * * *"  # cada 3 h: solo vistas de YouTube, sin IA (no gasta); Studio dice «actualizado hace X h»
   issues:
     types: [edited]         # «Actualizar ahora» en Studio: edita el issue con la etiqueta "studio"

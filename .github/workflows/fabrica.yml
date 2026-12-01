@@ -2,7 +2,9 @@ name: Fabrica diaria
 
 on:
   schedule:
-    - cron: "7 7 * * *"   # 4:07 en Argentina (lista entre 6:30 y 7:00)
+    - cron: "7 3 * * *"   # 0:07 en Argentina (principal)
+    - cron: "7 6 * * *"   # 3:07 reintento si la de las 0:07 no termino bien
+    - cron: "7 8 * * *"   # 5:07 segundo reintento
   workflow_dispatch:
     inputs:
       range:
@@ -20,7 +22,25 @@ permissions:
 concurrency: fabrica
 
 jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    outputs:
+      saltar: ${{ steps.chk.outputs.saltar }}
+    steps:
+      - id: chk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Solo para las corridas automaticas: si hoy (hora Argentina) ya hubo una que termino bien, no repetir
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "saltar=false" >> $GITHUB_OUTPUT; exit 0; fi
+          desde=$(date -u -d "$(TZ=America/Argentina/Buenos_Aires date +%Y-%m-%d) 03:00" +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/fabrica.yml/runs?status=success&per_page=20" --jq "[.workflow_runs[] | select(.created_at >= \"$desde\")] | length")
+          echo "Corridas buenas desde $desde: $n"
+          if [ "$n" -gt 0 ]; then echo "saltar=true" >> $GITHUB_OUTPUT; else echo "saltar=false" >> $GITHUB_OUTPUT; fi
+
   clips:
+    needs: revisar
+    if: needs.revisar.outputs.saltar != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 200
     steps:
