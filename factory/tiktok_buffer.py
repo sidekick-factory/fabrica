@@ -23,8 +23,8 @@ API = "https://api.buffer.com"
 # cuenta de TikTok (nombre de usuario en Buffer) para cada canal de la fabrica
 ACCOUNT = {"daily": "sidekickdaily", "diario": "sidekickdiario"}
 HASHTAGS = {"daily": " #GTA #gaming #fyp", "diario": " #GTA #gaming #parati"}
-# horarios de publicacion (hora UTC). 13,16,19,22,01 UTC = 10,13,16,19,22 h en Argentina
-SLOTS_UTC = [13, 16, 19, 22, 1]
+# horarios de publicacion (hora UTC). 13,15,17,19,21,23,01,02 UTC = 10,12,14,16,18,20,22,23 h en Argentina (subido de 5 a 8 por dia el 2-dic para que salgan los clips antes de que se borren)
+SLOTS_UTC = [13, 15, 17, 19, 21, 23, 1, 2]
 PER_DAY = len(SLOTS_UTC)
 MAX_PENDING = 9      # Buffer gratis deja 10 en cola por cuenta; dejamos 1 de margen
 MAX_AGE_DAYS = 2     # los videos de la galeria se borran a los 3 dias: solo usamos los de 2 dias
