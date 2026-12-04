@@ -31,12 +31,18 @@ import numpy as np
 ROOT = pathlib.Path(__file__).parent
 SITE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "site")
 CFG = json.loads((ROOT / "streamers.json").read_text())
+if os.environ.get("RESERVA_MAXIMA") == "si":  # interruptor de Studio: mas clips por corrida mientras hay tokens de IA (el tiempo tope sigue mandando)
+    CFG["daily"] = {g: int(n) * 2 for g, n in CFG["daily"].items()}
+    CFG["historias"] = int(CFG.get("historias", 3)) * 2
+    CFG["experimentos"] = int(CFG.get("experimentos", 2)) * 2
+    CFG["max_per_streamer"] = int(CFG.get("max_per_streamer", 3)) + 2
 REPO = os.environ.get("GITHUB_REPOSITORY", "sidekick-factory/fabrica")
 RAW = f"https://raw.githubusercontent.com/{REPO}/gh-pages"
 PAGES = f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"  # se ve en el navegador
+VIDEOS = os.environ.get("R2_PUBLIC", "https://clips.kreskopartners.com").rstrip("/") + "/clips"  # los videos viven en R2 (almacen.py)
 RANGE = os.environ.get("RANGE", "24hr") or "24hr"
 PERIOD = {"24hr": "LAST_DAY", "7d": "LAST_WEEK", "30d": "LAST_MONTH"}.get(RANGE, "LAST_DAY")
-KEEP_DAYS = 16  # la reserva guarda hasta 14 dias los aprobados sin subir (ver reserva.py)
+KEEP_DAYS = 40  # dias que se listan en la galeria (solo fotos y listas: livianos). La reserva de videos esta en R2 (ver reserva.py)
 # DIA_FORZADO: al seguir lo de una corrida que fallo, se trabaja en SU dia (aunque ya sea otro dia en UTC)
 TODAY = os.environ.get("DIA_FORZADO") or datetime.datetime.utcnow().strftime("%Y-%m-%d")
 DAY = SITE / "clips" / TODAY
@@ -972,7 +978,7 @@ def build_index():
             continue
         cards = []
         for it in json.loads(mf.read_text()):
-            vids = "".join(f'<figure><video controls preload="none" src="clips/{d.name}/{o["file"]}"></video>'
+            vids = "".join(f'<figure><video controls preload="none" src="{VIDEOS}/{d.name}/{o["file"]}"></video>'
                            f'<figcaption>{CH_NAME[o["channel"]]}<br>{html.escape(o["title"])}</figcaption></figure>'
                            for o in it["outputs"])
             cards.append(f'<article><h3>{html.escape(it["streamer"])} · {it.get("views")} vistas</h3>'
@@ -1001,7 +1007,7 @@ def build_issue(manifest):
         lines.append(f"### {i}. {it['streamer']} · {tipo} · {it.get('segundos') or '?'} s · {it.get('views')} vistas{tag}")
         lines.append(f"![]({RAW}/clips/{TODAY}/{it['id']}-frame.jpg)")
         for o in it["outputs"]:
-            url = f"{PAGES}/clips/{TODAY}/{o['file']}"
+            url = f"{VIDEOS}/{TODAY}/{o['file']}"
             lines.append(f"- [ ] `{TODAY}/{o['file']}|{o['channel']}` **{CH_NAME[o['channel']]}** "
                          f"([ver video]({url})) · Título: {o['title']}")
         lines.append("")
