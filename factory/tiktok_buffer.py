@@ -16,7 +16,7 @@ import urllib.request
 
 REPO = os.environ["GITHUB_REPOSITORY"]
 OWNER, NAME = REPO.split("/")
-PAGES = f"https://{OWNER}.github.io/{NAME}/clips"
+PAGES = os.environ.get("R2_PUBLIC", "https://clips.kreskopartners.com").rstrip("/") + "/clips"  # los videos viven en R2: enlace directo, sin redirecciones (lo que pide Buffer)
 KEY = os.environ.get("BUFFER_API_KEY", "").strip()
 API = "https://api.buffer.com"
 
@@ -27,7 +27,7 @@ HASHTAGS = {"daily": " #GTA #gaming #fyp", "diario": " #GTA #gaming #parati"}
 SLOTS_UTC = [13, 15, 17, 19, 21, 23, 1, 2]
 PER_DAY = len(SLOTS_UTC)
 MAX_PENDING = 9      # Buffer gratis deja 10 en cola por cuenta; dejamos 1 de margen
-MAX_AGE_DAYS = 2     # los videos de la galeria se borran a los 3 dias: solo usamos los de 2 dias
+MAX_AGE_DAYS = 10    # los videos se guardan en R2 hasta 14 dias (30 con «Reserva maxima»): se usan los de hasta 10 dias
 
 LINE = re.compile(r"^- \[[xX]\] `(?P<key>[^`|]+)\|(?P<ch>daily|diario)`(?P<rest>.*)$", re.M)
 STATE_TITLE = "Estado TikTok (lo usa la fábrica, no tocar)"
@@ -89,7 +89,7 @@ def save_state(num, state):
 
 def approved_clips():
     """[(fecha, archivo_key, canal, titulo)] de las listas de los ultimos dias, del mas nuevo al mas viejo."""
-    out = gh("issue", "list", "--label", "aprobacion", "--state", "all", "--json", "number,body", "--limit", "6")
+    out = gh("issue", "list", "--label", "aprobacion", "--state", "all", "--json", "number,body", "--limit", "14")
     today = dt.datetime.now(dt.timezone.utc).date()
     clips = []
     for it in json.loads(out or "[]"):
