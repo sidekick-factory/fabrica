@@ -1,0 +1,50 @@
+name: Pasar los clips rescatados a R2
+
+# Se lanza a mano, una sola vez. Toma los videos que quedaron a salvo en "Releases" (rescate del 4-dic) y los copia al almacen
+# nuevo (R2), donde la fabrica, TikTok y Studio los van a buscar. No borra nada de Releases. Se puede repetir sin duplicar.
+# Al final deja las listas de aprobacion ya creadas apuntando a la direccion nueva de los videos.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: migrar-r2
+
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q boto3
+      - name: Copiar de Releases a R2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R: ${{ github.repository }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          python factory/almacen.py prueba
+          for tag in $(gh release list -R "$R" -L 100 --json tagName --jq '.[].tagName' | grep '^clips-' | sort); do
+            dia=${tag#clips-}
+            mkdir -p "bajar/clips/$dia"
+            if gh release download "$tag" -R "$R" -p '*.mp4' -D "bajar/clips/$dia" --clobber; then
+              python factory/almacen.py subir-todo bajar --estricto
+            else
+              echo "$dia: sin videos en el release"
+            fi
+          done
+      - name: Listas de aprobacion con la direccion nueva
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python factory/enlaces.py
+      - name: Cuenta final
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python factory/almacen.py listar | tee -a "$GITHUB_STEP_SUMMARY"
