@@ -15,6 +15,7 @@ import make_clips as m  # noqa: E402
 REPO = os.environ.get("GITHUB_REPOSITORY", "sidekick-factory/fabrica")
 NUM = os.environ["ISSUE_NUMBER"]
 RAW = f"https://raw.githubusercontent.com/{REPO}/gh-pages/clips"
+VIDEOS = os.environ.get("R2_PUBLIC", "https://clips.kreskopartners.com").rstrip("/") + "/clips"
 LINE = re.compile(r"^- \[ \] `(?P<day>[^/`]+)/(?P<file>[^`|]+)\|(?P<ch>daily|diario)`(?P<rest>.*)$", re.M)
 
 
@@ -38,7 +39,7 @@ def main():
             continue
         st = streamers.get(clip.get("login")) or {"name": clip.get("streamer"), "login": clip.get("login"), "hashtags": []}
         path = m.WORK / fname
-        urllib.request.urlretrieve(f"{RAW}/{day}/{fname}", path)
+        urllib.request.urlretrieve(f"{VIDEOS}/{day}/{fname}", path)
         text = (clip.get("streamer_text") or "") + " " + (clip.get("game_text") or "")
         words = [{"start": i * 0.4, "end": i * 0.4 + 0.3, "word": w} for i, w in enumerate(text.split()[:300])]
         j = m.ai_judge(path, st, {"title": clip.get("title"), "views": clip.get("views", 0)}, words)
