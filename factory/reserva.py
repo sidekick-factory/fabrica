@@ -1,8 +1,10 @@
 """Reserva de clips: conserva los clips aprobados que todavia no se subieron a YouTube
 y arma la pagina reserva.html ("Por subir" / "Subidos"). Corre al empezar la fabrica.
+Los videos viven en R2 (ver almacen.py): aqui se decide cuales se borran de ahi y se arma la pagina.
 - aprobado y sin subir (📲, ⏳): se guarda hasta 14 dias (maximo 24 clips; se van los mas viejos)
-- ya subido (✅) o ya en YouTube en privado (🔒): se borra de la galeria a los 2 dias
+- ya subido (✅) o ya en YouTube en privado (🔒): se borra a los 2 dias
 - no aprobado: se borra a los 3 dias
+Con el interruptor «Reserva maxima» de Studio (reserva_maxima: true) se guarda mucho mas: 30 / 14 / 14 dias y hasta 400 clips.
 """
 import datetime
 import html
@@ -13,13 +15,17 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import almacen  # noqa: E402
+
 SITE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "site")
 REPO = os.environ.get("GITHUB_REPOSITORY", "sidekick-factory/fabrica")
 KEEP = {"pendiente": 14, "subido": 2, "privado": 2, "no": 3}
 MAX_FILES = 24
 # 30-nov: Stephano elige en Studio (Ajustes → Reservas) cuántos días se guarda cada cosa. Studio lo escribe en el issue con la
-# etiqueta "studio" (un bloque ```json). Siempre dentro de estos tramos: la galería de GitHub tiene espacio limitado.
-TRAMOS = {"pendiente": (3, 14), "subido": (1, 7), "privado": (1, 7), "no": (1, 7)}
+# etiqueta "studio" (un bloque ```json). Siempre dentro de estos tramos (R2 cuesta ~US$0,015 por GB al mes: 2 GB al dia son centavos).
+TRAMOS = {"pendiente": (3, 30), "subido": (1, 14), "privado": (1, 14), "no": (1, 14)}
+MAXIMA = {"pendiente": 30, "subido": 14, "privado": 14, "no": 14}
 
 
 def ajustes_de_studio():
@@ -35,6 +41,11 @@ def ajustes_de_studio():
 
 
 def aplicar_ajustes(cfg):
+    global MAX_FILES
+    if (cfg or {}).get("reserva_maxima") is True:  # interruptor de Studio: guardar todo lo posible (los tokens de IA vencen y no se quiere perder trabajo)
+        KEEP.update(MAXIMA)
+        MAX_FILES = 400
+        return
     dias = (cfg or {}).get("reserva") or {}
     for k, (lo, hi) in TRAMOS.items():
         v = dias.get("subido" if k == "privado" else k)
@@ -46,7 +57,7 @@ LINE = re.compile(r"^- \[(?P<x>[ xX])\] `(?P<day>\d{4}-\d\d-\d\d)/(?P<file>[^`|]
 
 def estados():
     out = subprocess.run(["gh", "issue", "list", "--repo", REPO, "--label", "aprobacion", "--state", "all",
-                          "--limit", "40", "--json", "body"], capture_output=True, text=True, check=True).stdout
+                          "--limit", "150", "--json", "body"], capture_output=True, text=True, check=True).stdout
     st = {}
     for it in json.loads(out):
         for m in LINE.finditer(it["body"] or ""):
@@ -66,44 +77,46 @@ def estados():
 
 
 def main():
-    clips = SITE / "clips"
-    if not clips.exists():
-        return
     today = datetime.datetime.utcnow().date()
     aplicar_ajustes(ajustes_de_studio())
-    print("dias que se guarda cada cosa:", KEEP)
+    print("dias que se guarda cada cosa:", KEEP, "| maximo por subir:", MAX_FILES)
+    try:
+        guardados = almacen.listar()
+    except Exception as e:  # sin R2 no se puede ordenar la reserva: no se frena la fabrica por esto
+        print("::warning::no se pudo leer el almacen R2, se omite la reserva por esta vez:", str(e)[:200])
+        return
     try:
         st = estados()
     except Exception as e:  # sin las listas no se sabe que esta subido: solo se borra lo muy viejo
         print("no se pudieron leer las listas:", e)
         st = None
     pend, done = [], []
-    for d in sorted(p for p in clips.glob("*") if p.is_dir()):
+    for (dia, nombre), size in sorted(guardados.items()):
         try:
-            age = (today - datetime.date.fromisoformat(d.name)).days
+            age = (today - datetime.date.fromisoformat(dia)).days
         except ValueError:
             continue
-        for f in sorted(d.glob("*.mp4")):
-            if st is None:
-                if age > KEEP["pendiente"]:
-                    f.unlink()
-                continue
-            info = st.get((d.name, f.name)) or {"s": "no", "ch": "", "title": f.name, "yt": ""}
-            if age > KEEP[info["s"]]:
-                f.unlink()
-                continue
-            item = {**info, "day": d.name, "file": f.name, "mb": round(f.stat().st_size / 1e6, 1), "path": f}
-            if info["s"] == "pendiente":
-                pend.append(item)
-            elif info["s"] in ("subido", "privado"):
-                done.append(item)
-    while len(pend) > MAX_FILES:  # el espacio de la galeria es limitado: se va lo mas viejo
+        if st is None:
+            if age > KEEP["pendiente"]:
+                almacen.borrar(dia, nombre)
+            continue
+        info = st.get((dia, nombre)) or {"s": "no", "ch": "", "title": nombre, "yt": ""}
+        if age > KEEP[info["s"]]:
+            almacen.borrar(dia, nombre)
+            print("vencido, se borra de R2:", dia, nombre, info["s"])
+            continue
+        item = {**info, "day": dia, "file": nombre, "mb": round(size / 1e6, 1)}
+        if info["s"] == "pendiente":
+            pend.append(item)
+        elif info["s"] in ("subido", "privado"):
+            done.append(item)
+    while len(pend) > MAX_FILES:  # tope de la reserva: se va lo mas viejo
         old = pend.pop(0)
-        old["path"].unlink()
+        almacen.borrar(old["day"], old["file"])
         print("reserva llena: se quita", old["day"], old["file"])
 
     def card(it, subido):
-        src = f'clips/{it["day"]}/{it["file"]}'
+        src = almacen.url(it["day"], it["file"])
         extra = (f'<a href="{it["yt"]}">Ver en YouTube</a>' if it["yt"] else "ya en YouTube") if subido else \
             f'<a href="{src}" download>⬇️ Descargar ({it["mb"]} MB)</a>'
         return (f'<figure><video controls preload="none" src="{src}"></video><figcaption>{it["day"]}<br>'
