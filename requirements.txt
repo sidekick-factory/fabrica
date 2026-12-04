@@ -6,3 +6,4 @@ deep-translator
 pytesseract
 nudenet
 google-genai
+boto3
