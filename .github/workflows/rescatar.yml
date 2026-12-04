@@ -1,0 +1,86 @@
+name: Rescatar clips
+
+# Se lanza a mano, una sola vez. Copia a "Releases" (el almacen de GitHub para archivos grandes) los videos que estan
+# en la galeria (rama gh-pages) y los que dejo guardados una corrida que fallo (paquete hoy-*, vence a los 2 dias).
+# No borra ni cambia nada de lo que ya existe: solo copia. Se puede repetir sin duplicar.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency: rescatar
+
+jobs:
+  rescatar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Rescatar a Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R: ${{ github.repository }}
+        run: |
+          set -u
+          mkdir -p work/art
+          cd work
+          FALLOS=0
+          resumen() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+
+          subir_dia() {   # $1 = dia (AAAA-MM-DD), $2 = carpeta con los archivos
+            local dia="$1" dir="$2" tag="clips-$1" n=0 f nombre i ok ya
+            if ! gh release view "$tag" -R "$R" >/dev/null 2>&1; then
+              gh release create "$tag" -R "$R" --title "Clips $dia" --latest=false --notes "Videos de la fabrica del $dia. Almacen de la fabrica: la galeria solo guarda lo liviano."
+            fi
+            ya=$(gh release view "$tag" -R "$R" --json assets --jq '.assets[].name')
+            for f in "$dir"/*.mp4 "$dir"/*.jpg "$dir"/manifest.json; do
+              [ -f "$f" ] || continue
+              nombre=$(basename "$f")
+              if [ "$nombre" = manifest.json ]; then
+                [ -e "visto-$dia" ] && continue      # el manifest de la corrida mas nueva manda
+                touch "visto-$dia"
+              elif echo "$ya" | grep -qxF "$nombre"; then
+                continue
+              fi
+              ok=no
+              for i in 1 2 3; do
+                if gh release upload "$tag" "$f" -R "$R" --clobber; then ok=si; break; fi
+                sleep 20
+              done
+              if [ "$ok" = si ]; then n=$((n+1)); else resumen "NO se pudo subir $dia/$nombre"; FALLOS=$((FALLOS+1)); fi
+            done
+            resumen "$dia: $n archivos nuevos en el release $tag"
+          }
+
+          # 1) paquetes de rescate de corridas fallidas (de la mas nueva a la mas vieja)
+          export desde=$(date -u -d '4 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          ids=$(gh run list -R "$R" --workflow fabrica.yml -L 30 --json databaseId,createdAt,conclusion --jq '.[] | select(.createdAt >= $ENV.desde and .conclusion != "success" and .conclusion != "") | .databaseId')
+          for id in $ids; do
+            mkdir -p "art/$id"
+            if ! gh run download "$id" -R "$R" -p 'hoy-*' -D "art/$id"; then
+              resumen "corrida $id: sin paquete (vencido o vacio)"
+              continue
+            fi
+            for art in art/$id/hoy-*; do
+              [ -d "$art" ] || continue
+              dia=$(basename "$art" | cut -c5-14)
+              resumen "corrida $id: paquete $(basename "$art") ($(du -sm "$art" | cut -f1) MB)"
+              subir_dia "$dia" "$art"
+            done
+            rm -rf "art/$id"
+          done
+
+          # 2) videos que hay hoy en la galeria (gh-pages)
+          git clone --depth 1 --branch gh-pages "https://x-access-token:$GH_TOKEN@github.com/$R.git" site
+          for d in site/clips/*/; do
+            [ -d "$d" ] || continue
+            subir_dia "$(basename "$d")" "$d"
+          done
+
+          # 3) cuenta final
+          resumen "---- Releases de clips ----"
+          for tag in $(gh release list -R "$R" -L 100 --json tagName --jq '.[].tagName' | grep '^clips-' | sort); do
+            gh release view "$tag" -R "$R" --json assets --jq '[.assets | length, ([.assets[].size] | add / 1048576 | floor)] | @tsv' | while read c mb; do resumen "$tag: $c archivos, $mb MB"; done
+          done
+          [ "$FALLOS" -eq 0 ] || { echo "Hubo $FALLOS archivos sin subir"; exit 1; }
