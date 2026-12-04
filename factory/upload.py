@@ -8,7 +8,8 @@ import urllib.request
 
 REPO = os.environ["GITHUB_REPOSITORY"]
 NUM = os.environ["ISSUE_NUMBER"]
-RAW = f"https://raw.githubusercontent.com/{REPO}/gh-pages/clips"
+RAW = f"https://raw.githubusercontent.com/{REPO}/gh-pages/clips"          # listas (manifest): viven en la galeria, son livianas
+VIDEOS = os.environ.get("R2_PUBLIC", "https://clips.kreskopartners.com").rstrip("/") + "/clips"  # los videos viven en R2
 LINE = re.compile(r"^- \[[xX]\] `(?P<key>[^`|]+)\|(?P<ch>daily|diario)`(?P<rest>.*)$", re.M)
 TODO = re.compile(r"^- \[[xX]\] `todo`", re.M)
 
@@ -107,7 +108,7 @@ def main():
         else:
             try:
                 tmp = os.path.join(tempfile.gettempdir(), fname)
-                urllib.request.urlretrieve(f"{RAW}/{key}", tmp)
+                urllib.request.urlretrieve(f"{VIDEOS}/{key}", tmp)
                 # Content Rewards solo acepta clips enviados en los 30 min despues de publicarse:
                 # los de campana se suben en privado y se publican + envian juntos a la hora fija.
                 vid = upload(ch, tmp, title, out["desc"], privacy="private")
