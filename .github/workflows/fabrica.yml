@@ -38,8 +38,11 @@ jobs:
           hoy=$(date -u +%F)
           # cuenta las listas DE HOY por su titulo (una lista recuperada de ayer, creada hoy, no cuenta)
           n=$(gh api "repos/${{ github.repository }}/issues?labels=aprobacion&state=all&per_page=10" --jq "[.[] | select(.created_at >= \"$desde\" and (.title | startswith(\"Aprobar clips $hoy\")))] | length")
-          echo "Listas de hoy ($hoy): $n"
-          if [ "$n" -gt 0 ]; then echo "saltar=true" >> $GITHUB_OUTPUT; else echo "saltar=false" >> $GITHUB_OUTPUT; fi
+          # interruptor «Reserva maxima» de Studio: con el se permiten 3 listas al dia (mas clips mientras hay tokens de IA)
+          limite=1
+          if gh issue list --repo "${{ github.repository }}" --label studio --state open --limit 1 --json body --jq '.[0].body // ""' | grep -Eq '"reserva_maxima"[[:space:]]*:[[:space:]]*true'; then limite=3; fi
+          echo "Listas de hoy ($hoy): $n (limite $limite)"
+          if [ "$n" -ge "$limite" ]; then echo "saltar=true" >> $GITHUB_OUTPUT; else echo "saltar=false" >> $GITHUB_OUTPUT; fi
 
   clips:
     needs: revisar
@@ -73,18 +76,20 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python factory/chequeo.py
 
-      - name: Aligerar la galeria (que el envio no sea demasiado grande)
+      - name: Pasar los videos al almacen (R2) y ordenar la reserva
+        # Los videos ya no viajan en la galeria de GitHub (rechazaba envios de mas de 2 GB y esto trababa la fabrica):
+        # se guardan en R2 tal como salen, sin recomprimir. Aqui se pasan los que aun estuvieran en la galeria y se
+        # borra de R2 lo que ya vencio. La galeria queda con fotos y listas solamente.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
-          # reserva: los aprobados sin subir se guardan hasta 14 dias; lo ya subido se borra a los 2 dias
+          python factory/almacen.py prueba
+          python factory/almacen.py subir-todo site --estricto
           python factory/reserva.py site
-          # los videos pesados (>40 MB) se recomprimen; YouTube igual los vuelve a comprimir
-          find site/clips -name '*.mp4' -size +30M | while read f; do
-            ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset veryfast -crf 22 -maxrate 5M -bufsize 10M \
-              -c:a copy -movflags +faststart "${f%.mp4}.tmp.mp4" && mv "${f%.mp4}.tmp.mp4" "$f"
-          done
-          du -sh site || true
+          du -sm site | awk '{print "galeria (sin videos): " $1 " MB"}'
+          python factory/modo.py >> "$GITHUB_ENV"
 
       - name: Seguir desde lo que dejo una corrida que fallo (ultimas 24 h)
         # Si una corrida reciente fallo, dejo guardados sus clips (paso final de abajo): se recuperan, se sigue en SU dia
@@ -144,28 +149,21 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python factory/make_clips.py site
 
-      - name: Achicar videos grandes sin perder calidad (GitHub no acepta archivos de mas de 100 MB)
+      - name: Subir los videos nuevos al almacen (R2)
+        # Cada video se sube suelto, con reintentos y comprobando el peso. Si alguno no se puede subir se corta aqui:
+        # publicar una lista con videos que no existen seria peor. Lo hecho queda guardado para el reintento (paso final).
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
-          # 1) Recomprimir con calidad alta (crf 20, preset medium): en Shorts casi no se nota y suele bajar mucho el peso.
-          # 2) Solo si sigue pasando de 95 MB: dos pasadas apuntando a 92 MB (lo mas nitido que cabe).
-          find site/clips -name '*.mp4' -size +95M | while read f; do
-            t="${f%.mp4}.tmp.mp4"
-            ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 160k -movflags +faststart "$t" && mv "$t" "$f"
-            if [ "$(stat -c %s "$f")" -gt 99614720 ]; then
-              d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
-              kbps=$(python3 -c "print(max(1000, int(92*8*1024/float('$d')) - 170))")
-              ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset medium -b:v ${kbps}k -pass 1 -passlogfile /tmp/p2 -an -f mp4 /dev/null
-              ffmpeg -nostdin -y -loglevel error -i "$f" -c:v libx264 -preset medium -b:v ${kbps}k -pass 2 -passlogfile /tmp/p2 -c:a aac -b:a 160k -movflags +faststart "$t" && mv "$t" "$f"
-            fi
-            if [ "$(stat -c %s "$f")" -gt 103809024 ]; then
-              echo "::warning::$f sigue pasando de 99 MB: se quita para que el resto se publique"; rm -f "$f"
-              # y se saca de la lista del dia, para que no quede un clip roto para aprobar
-              [ -f issue.md ] && grep -vF "$(basename "$f")" issue.md > issue.tmp && mv issue.tmp issue.md
-              grep -q '^- \[ \] `20' issue.md 2>/dev/null || echo 0 > new_count   # si no quedo nada para aprobar, no se abre lista vacia
-            else
-              echo "achicado: $f -> $(du -m "$f" | cut -f1) MB"
-            fi
-          done
+          python factory/almacen.py subir-todo site --estricto
+          # chequeo de peso ANTES de publicar: la galeria (sin videos) debe ser chica. Asi nunca mas se descubre tarde un envio enorme.
+          mb=$(du -sm site | cut -f1)
+          echo "galeria a publicar: ${mb} MB"
+          if [ "$mb" -gt 700 ]; then echo "::error::La galeria pesa ${mb} MB (deberia ser de pocos MB): hay videos que no se movieron a R2"; exit 1; fi
+          # las listas que se crearon antes apuntaban a la galeria vieja: se pasan a la direccion nueva de los videos
+          python factory/enlaces.py || echo "::warning::no se pudieron actualizar los enlaces de listas anteriores"
 
       - name: Publicar galeria
         uses: peaceiris/actions-gh-pages@v4
