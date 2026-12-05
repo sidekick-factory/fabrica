@@ -137,7 +137,7 @@ jobs:
       - name: Buscar ideas en tendencia
         continue-on-error: true
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ env.IA_MOTOR != 'plan' && secrets.ANTHROPIC_API_KEY || '' }}  # Studio: plan = sin API (4-dic)
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python factory/tendencias.py
 
@@ -146,7 +146,7 @@ jobs:
           RANGE: ${{ github.event.inputs.range || '24hr' }}
           FRESH: ${{ github.event.inputs.fresh || 'no' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ env.IA_MOTOR != 'plan' && secrets.ANTHROPIC_API_KEY || '' }}  # Studio: plan = sin API (4-dic)
         run: python factory/make_clips.py site
 
       - name: Subir los videos nuevos al almacen (R2)
