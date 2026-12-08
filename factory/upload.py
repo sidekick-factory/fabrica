@@ -98,7 +98,8 @@ def main():
     # 2) el cupo automatico de YouTube (~6 al dia) es SOLO para clips de campana, los mas graciosos primero.
     #    Los demas quedan "📲 para Studio": se suben por el navegador (no gastan este cupo).
     todo.sort(key=lambda t: (t[7] is None, -t[8]))
-    quota_out = False
+    import plan_studio  # 8-dic · «Hoy no publicar» en Studio: lo de campaña queda pendiente y sale mañana
+    quota_out = not plan_studio.publica_hoy(plan_studio.leer())
     for m, orig_rest, rest, key, ch, fname, out, campaign, _g in todo:
         title = rest.split("Título:", 1)[1].strip() if "Título:" in rest else out["title"]
         if campaign is None:
