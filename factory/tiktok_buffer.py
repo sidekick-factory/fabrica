@@ -144,6 +144,14 @@ CREATE = """mutation($input: CreatePostInput!) {
 
 
 def main():
+    global SLOTS_UTC, PER_DAY
+    import plan_studio  # 8-dic · Plan del día de Studio: cuántos TikTok por canal y «Hoy no publicar»
+    plan = plan_studio.leer()
+    if not plan_studio.publica_hoy(plan):
+        print("Hoy no se publica (Plan del día de Studio).")
+        return
+    SLOTS_UTC = SLOTS_UTC[:plan["publicar"]]
+    PER_DAY = len(SLOTS_UTC)
     if not KEY:
         print("Falta el secreto BUFFER_API_KEY: TikTok por Buffer todavia no esta activo.")
         return
