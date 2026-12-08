@@ -27,6 +27,7 @@ jobs:
     outputs:
       saltar: ${{ steps.chk.outputs.saltar }}
     steps:
+      - uses: actions/checkout@v4
       - id: chk
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -34,6 +35,8 @@ jobs:
           # Solo para las corridas automaticas: si hoy (hora Argentina) ya hay lista para aprobar, no repetir.
           # (Mira la lista y no solo si "termino bien": una corrida puede terminar bien sin dejar lista.)
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "saltar=false" >> $GITHUB_OUTPUT; exit 0; fi
+          # 8-dic · Plan del día de Studio: producción apagada u «Hoy no producir» = hoy no se corre
+          if ! python3 factory/plan_studio.py produce; then echo "saltar=true" >> $GITHUB_OUTPUT; exit 0; fi
           desde=$(date -u -d "$(TZ=America/Argentina/Buenos_Aires date +%Y-%m-%d) 03:00" +%Y-%m-%dT%H:%M:%SZ)
           hoy=$(date -u +%F)
           # cuenta las listas DE HOY por su titulo (una lista recuperada de ayer, creada hoy, no cuenta)
