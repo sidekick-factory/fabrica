@@ -52,6 +52,12 @@ def main():
     except Exception:
         motor, modelo = "plan", "claude-sonnet-5-5"
     print("IA_MOTOR=" + motor)
+    try:  # 8-dic · Plan del día de Studio: clips por canal
+        import plan_studio
+        if isinstance(ajustes.get("plan"), dict):
+            print("CLIPS_POR_DIA=" + str(plan_studio.normal(ajustes["plan"])["producir"]))
+    except Exception:
+        pass
     print("CLAUDE_MODEL=" + modelo)
 
 
