@@ -36,6 +36,8 @@ if os.environ.get("RESERVA_MAXIMA") == "si":  # interruptor de Studio: mas clips
     CFG["historias"] = int(CFG.get("historias", 3)) * 2
     CFG["experimentos"] = int(CFG.get("experimentos", 2)) * 2
     CFG["max_per_streamer"] = int(CFG.get("max_per_streamer", 3)) + 2
+if os.environ.get("CLIPS_POR_DIA", "").isdigit():  # 8-dic · «Producir por día» del Plan de Studio (clips por canal)
+    CFG["daily"] = {g: int(os.environ["CLIPS_POR_DIA"]) * (2 if os.environ.get("RESERVA_MAXIMA") == "si" else 1) for g in CFG["daily"]}
 REPO = os.environ.get("GITHUB_REPOSITORY", "sidekick-factory/fabrica")
 RAW = f"https://raw.githubusercontent.com/{REPO}/gh-pages"
 PAGES = f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"  # se ve en el navegador
