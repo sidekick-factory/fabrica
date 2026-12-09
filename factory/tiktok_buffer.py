@@ -12,6 +12,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import urllib.request
 
 REPO = os.environ["GITHUB_REPOSITORY"]
@@ -110,14 +111,22 @@ def approved_clips():
     return clips
 
 
-def url_ok(url):
-    try:
-        req = urllib.request.Request(url, method="HEAD")
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return r.status == 200
-    except Exception:
-        return False
+LAST_ERR = ""
 
+def url_ok(url):
+    """Comprueba que el video se pueda leer (3 intentos, con User-Agent de navegador). Guarda el motivo en LAST_ERR."""
+    global LAST_ERR
+    for _ in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Range": "bytes=0-0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                if r.status in (200, 206):
+                    return True
+                LAST_ERR = "HTTP %s" % r.status
+        except Exception as e:
+            LAST_ERR = (type(e).__name__ + ": " + str(e))[:200]
+        time.sleep(3)
+    return False
 
 def next_slots(taken, n):
     """Los proximos n horarios libres (desde dentro de 30 min)."""
@@ -173,8 +182,10 @@ def main():
         for (day, key, _, title), when in zip(todo, slots):
             media = f"{PAGES}/{key}"
             if not url_ok(media):
-                print("el video ya no esta en la galeria:", key)
-                state[key] = {"ch": ch, "due": now, "err": "sin archivo"}
+                print("no pude leer el video:", key, LAST_ERR)
+                state["_diag"] = {"due": now, "msg": (key + " -> " + LAST_ERR)[:250]}
+                if "404" in LAST_ERR:  # solo se descarta si de verdad ya no existe
+                    state[key] = {"ch": ch, "due": now, "err": "sin archivo"}
                 continue
             text = (title + HASHTAGS[ch])[:2150]
             inp = {"text": text, "channelId": chan_id, "schedulingType": "automatic", "mode": "customScheduled",
