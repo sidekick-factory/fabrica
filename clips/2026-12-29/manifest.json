@@ -1,0 +1,587 @@
+[
+ {
+  "id": "h683496388",
+  "streamer": "YourRAGE",
+  "login": "yourragegaming",
+  "title": "Rage gets everyone out of the car",
+  "views": 6,
+  "source": "https://www.twitch.tv/videos/2943926244",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "en",
+  "ia": {
+   "que_pasa": "YourRAGE roba el coche de DWNPLY en una misión de GTA, se le acaba la munición y el coche sale por la orilla del agua; su chat le da indicaciones y él reacciona con frustración.",
+   "gracioso": 7,
+   "historia_completa": true,
+   "contexto": 6,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 153,
+   "fin": 305,
+   "cortes": null,
+   "experimento": false,
+   "titulo_en": "YourRAGE's car heist goes wrong in a very unexpected way 😱",
+   "titulo_es": "YourRAGE roba el coche de DWNPLY y esto le pasa...😱",
+   "titulo2_en": "YourRAGE steals DWNPLY's CAR in GTA 6",
+   "titulo2_es": "YourRAGE roba el COCHE de DWNPLY en GTA 6",
+   "angulo": "algo_inesperado",
+   "gancho_en": "He's stealing DWNPLY's car on a mission with his chat",
+   "gancho_es": "Está robando el coche de DWNPLY en una misión",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 152,
+  "experimento": false,
+  "tramos": 1,
+  "game_text": "This is right could a guest from the paint job And we turn to the wind we take in the",
+  "streamer_text": "Oh wait, why does car feel like that she yes, sir. Oh We took a top off on a Oh Good escape bro water",
+  "outputs": [
+   {
+    "file": "yourragegaming-h683496388-en.mp4",
+    "lang": "en",
+    "channel": "daily",
+    "estilo_titulo": "directo",
+    "title": "YourRAGE steals DWNPLY's CAR in GTA 6 #YourRAGE #gta #gta6",
+    "desc": "YourRAGE playing GTA 6. Clip from the live stream; all credit to YourRAGE: twitch.tv/yourragegaming\nFollow Sidekick Daily for the best GTA moments every day.\nAre you the creator and want it removed? Message us and we'll take it down.\n\n#YourRAGE #GTA6 #GTAVI #Shorts"
+   },
+   {
+    "file": "yourragegaming-h683496388-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "directo",
+    "title": "YourRAGE roba el COCHE de DWNPLY en GTA 6 #YourRAGE #gta #gta6",
+    "desc": "Momento de YourRAGE jugando GTA 6. Clip de su directo; todo el crédito para YourRAGE: twitch.tv/yourragegaming\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#YourRAGE #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "h1167443904",
+  "streamer": "Kai Cenat",
+  "login": "kaicenat",
+  "title": "De laatste seconden, Speed wint",
+  "views": 46,
+  "source": "https://www.twitch.tv/videos/2939504732",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "en",
+  "ia": {
+   "que_pasa": "En un reto de dinero dentro de GTA, Kai no encuentra a Randy, que tiene el dinero que debe asegurar, mientras la cuenta atrás llega a cero. Al final gana por muy poco y celebra con el chat.",
+   "gracioso": 7,
+   "historia_completa": true,
+   "contexto": 6,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 179,
+   "fin": 285,
+   "cortes": null,
+   "experimento": false,
+   "titulo_en": "Kai Cenat's money challenge ends in the final seconds...😱",
+   "titulo_es": "Kai Cenat le ha pasado esto en los últimos segundos del reto...😱",
+   "titulo2_en": "Kai Cenat's COUNTDOWN finish in GTA 6",
+   "titulo2_es": "Kai Cenat se juega el reto de dinero en GTA 6",
+   "angulo": "reaccion",
+   "gancho_en": "Kai's money challenge is down to the final seconds",
+   "gancho_es": "El reto de dinero de Kai se decide en los últimos segundos",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 117,
+  "experimento": false,
+  "tramos": 1,
+  "game_text": "",
+  "streamer_text": "Let's chat. Did I win Randy? Yeah, did I win? What What happened did he stole it? Seven seconds five four Oh Wait, how much money I have chat Oh my gosh, bro No, we should But that rule where you do you die you're gonna zero that shit makes shit so that's actually a good room It's good. It's good. It's good. It's good. No, it's good. It's good. It's good. It's good It's more it and it's more entertaining. It's good. It's good. Yeah, this it is it is. Oh my gosh Hey",
+  "outputs": [
+   {
+    "file": "kaicenat-h1167443904-en.mp4",
+    "lang": "en",
+    "channel": "daily",
+    "estilo_titulo": "directo",
+    "title": "Kai Cenat's COUNTDOWN finish in GTA 6 #KaiCenat #gta #gta6",
+    "desc": "Kai Cenat playing GTA 6. Clip from the live stream; all credit to Kai Cenat: twitch.tv/kaicenat\nFollow Sidekick Daily for the best GTA moments every day.\nAre you the creator and want it removed? Message us and we'll take it down.\n\n#KaiCenat #GTA6 #GTAVI #Shorts"
+   },
+   {
+    "file": "kaicenat-h1167443904-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "directo",
+    "title": "Kai Cenat se juega el reto de dinero en GTA 6 #KaiCenat #gta #gta6",
+    "desc": "Momento de Kai Cenat jugando GTA 6. Clip de su directo; todo el crédito para Kai Cenat: twitch.tv/kaicenat\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#KaiCenat #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "h3830465007",
+  "streamer": "Kai Cenat",
+  "login": "kaicenat",
+  "title": "Terug naar $0",
+  "views": 22,
+  "source": "https://www.twitch.tv/videos/2939504732",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "en",
+  "ia": {
+   "que_pasa": "Kai Cenat intenta robar un banco en GTA para no perder su dinero, se vuelve codicioso al ver que hay mucho más, se le acaba encima la policía y termina lamentando haber sido tan avaricioso.",
+   "gracioso": 7,
+   "historia_completa": true,
+   "contexto": 6,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 191,
+   "fin": 342,
+   "cortes": null,
+   "experimento": false,
+   "titulo_en": "Kai Cenat risks all his savings in a GTA bank heist... 😱",
+   "titulo_es": "Kai Cenat se juega todos sus ahorros en un atraco de GTA... 😱",
+   "titulo2_en": "Kai Cenat gets GREEDY in GTA 6",
+   "titulo2_es": "Kai Cenat se vuelve GREEDY en GTA 6",
+   "angulo": "reaccion",
+   "gancho_en": "He's scared of losing all his money if he dies in GTA",
+   "gancho_es": "Tiene miedo de perder todo su dinero si muere en GTA",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 151,
+  "experimento": false,
+  "tramos": 1,
+  "game_text": "",
+  "streamer_text": "Yo, bro, I need to play this safe. I need to play to see chat his whole money restarts His whole money restarts. Okay chat. Let's play to see okay. Let's play this All right, fuck it. I'm gonna update update update it update it update it update it But he can still come back in one vault, bro. I got a yo chat like I can't play it to see Oh my god, just so oh my god, just so oh my god, just so don't god Oh my god Please tell me please. I got to greedy I got way too greedy What you're lying, bro, he's doing me bad You don't need to do that. He's doing me so bad Watch out You're just over money my savings. So I'm clear on how much money I got. Okay. I'm lacking. I ain't a lot speed I'm gonna go try hard bro. I'm gonna go try hard. I'm gonna go try. I'm God. I'm gonna go try hard, bro I'm gonna go try hard. I'm gonna go try hard. I'm gonna go try hard. How much I want 30 You got an hour and a half left, bro. Oh, you bro. That's two volts, bro I gotta go chat. I bro like I need to open a vault Yo chat to chat to secure. There's no way, bro There's no way the SWAT was outside like yo chat. I got way too greedy, bro. I got way too greedy Now what made me do that though? I Want to take the million What made me do that though, bro? I lost all my money. I'm at zero dollars, bro Bro, what made me fucking do that? Oh, what made me do that, bro?",
+  "outputs": [
+   {
+    "file": "kaicenat-h3830465007-en.mp4",
+    "lang": "en",
+    "channel": "daily",
+    "estilo_titulo": "misterio",
+    "title": "Kai Cenat risks all his savings in a GTA bank heist... 😱 #KaiCenat #gta #gta6",
+    "desc": "Kai Cenat playing GTA 6. Clip from the live stream; all credit to Kai Cenat: twitch.tv/kaicenat\nFollow Sidekick Daily for the best GTA moments every day.\nAre you the creator and want it removed? Message us and we'll take it down.\n\n#KaiCenat #GTA6 #GTAVI #Shorts"
+   },
+   {
+    "file": "kaicenat-h3830465007-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "misterio",
+    "title": "Kai Cenat se juega todos sus ahorros en un atraco de GTA... 😱 #KaiCenat #gta #gta6",
+    "desc": "Momento de Kai Cenat jugando GTA 6. Clip de su directo; todo el crédito para Kai Cenat: twitch.tv/kaicenat\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#KaiCenat #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "126304879",
+  "streamer": "IShowSpeed",
+  "login": "ishowspeed",
+  "title": "gta",
+  "views": 34,
+  "source": "https://www.twitch.tv/ishowspeed/clip/FurryGoodAsparagusJebaited-9Tdl35kJVKb7eoR5",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "en",
+  "ia": {
+   "que_pasa": "Speed está en una misión de entrega de GTA: pregunta dónde debe dejar el coche, baja, corre hasta el punto de entrega junto al paseo y acaba en el agua, y su frase 'no se supone que entres al agua' convierte el fallo en chiste.",
+   "gracioso": 5,
+   "historia_completa": true,
+   "contexto": 6,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 0,
+   "fin": 55,
+   "cortes": null,
+   "experimento": false,
+   "titulo_en": "IShowSpeed's drop-off mission goes sideways after this... 😱",
+   "titulo_es": "IShowSpeed le ha pasado esto en la misión de entrega...😱",
+   "titulo2_en": "IShowSpeed takes a WRONG DIVE in GTA 6",
+   "titulo2_es": "IShowSpeed se tira al AGUA en GTA 6",
+   "angulo": "fail",
+   "gancho_en": "He has to drop off a car at night in a delivery mission",
+   "gancho_es": "Tiene que dejar un coche en una misión nocturna de entrega",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "blooper",
+  "segundos": 51,
+  "experimento": false,
+  "tramos": 1,
+  "game_text": "am I supposed to leave it? Get out.",
+  "streamer_text": "Where That's not hilarious. You forgot to sit down to Key Lento and Justin Trump. This is me out. Man, I don't see her. I feel like I might be wearing too much. But everything's like... Don't forget our thoughts. You're not supposed to go into water!",
+  "outputs": [
+   {
+    "file": "ishowspeed-126304879-en.mp4",
+    "lang": "en",
+    "channel": "daily",
+    "estilo_titulo": "misterio",
+    "title": "IShowSpeed's drop-off mission goes sideways after this... 😱 #IShowSpeed #gta #gta6",
+    "desc": "IShowSpeed playing GTA 6. Clip from the live stream; all credit to IShowSpeed: twitch.tv/ishowspeed\nFollow Sidekick Daily for the best GTA moments every day.\nAre you the creator and want it removed? Message us and we'll take it down.\n\n#IShowSpeed #GTA6 #GTAVI #Shorts"
+   },
+   {
+    "file": "ishowspeed-126304879-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "misterio",
+    "title": "IShowSpeed le ha pasado esto en la misión de entrega...😱 #IShowSpeed #gta #gta6",
+    "desc": "Momento de IShowSpeed jugando GTA 6. Clip de su directo; todo el crédito para IShowSpeed: twitch.tv/ishowspeed\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#IShowSpeed #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "h189336318",
+  "streamer": "Vegetta777",
+  "login": "vegetta777",
+  "title": "perritos 2",
+  "views": 1,
+  "source": "https://www.twitch.tv/videos/2965866835",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "es",
+  "ia": {
+   "que_pasa": "Vegetta encuentra perros abandonados en una casa de Ambrosía (GTA), llenos de excremento, les da de comer, los libera y se inventa una historia trágica sobre su dueño.",
+   "gracioso": 7,
+   "historia_completa": true,
+   "contexto": 8,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 144.9,
+   "fin": 351.1,
+   "cortes": [
+    [
+     144.9,
+     156.4
+    ],
+    [
+     177.6,
+     199.1
+    ],
+    [
+     215.7,
+     236.0
+    ],
+    [
+     282.9,
+     300.0
+    ],
+    [
+     301.7,
+     334.0
+    ],
+    [
+     337.0,
+     351.1
+    ]
+   ],
+   "experimento": true,
+   "titulo_en": "what happens if you free the abandoned dogs in this house in GTA 6 🐶",
+   "titulo_es": "que pasa si liberas a los perritos abandonados en GTA 6 🐶",
+   "titulo2_en": "Vegetta FREES the abandoned dogs in GTA 6",
+   "titulo2_es": "Vegetta LIBERA a los perritos abandonados en GTA 6",
+   "angulo": "otro",
+   "gancho_en": "He finds abandoned dogs in a house and wants to save them",
+   "gancho_es": "Vegetta encuentra perros abandonados en una casa del juego",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 172,
+  "experimento": true,
+  "tramos": 1,
+  "game_text": "",
+  "streamer_text": "que están abandonados no si queréis que sigan así o queréis salvarle la vida yo quiero salvarle la vida porque porque quiero los me gusta en este vídeo y no podemos dejar que estos pequeñajos estén aquí completamente abandonados mira todo lleno de cacas como lo veis ostras ponen un perro el vídeo que yo había visto esto estaba lleno de perros por suerte ay no están aquí no no chiquitín ven ven ven ay ay ay ay ven bonito hoy les damos de comer estaban aquí chicos pobrecitos tenéis que abrirle la mira a los que bonito ven conmigo claro que si chiquitín chicos es importante que sepáis que en vuestra partida existe este sitio y los pobres están abandonaditos abandonaditos lo vais a dejar ahí no yo espero que que comían vegeta pues nada no ves se habrán comido otro de ellos y quiero que por aquí ay no mira mira acaba dios que de mojones hay muchos mojones ven chiquitín me huele en el culo me tiene un coesquillo de verdad porque no cualquiera no se caga con todos estos aquí ven y chicos ven y que sepáis que en este lugar podéis salvar la vida a vuestros pequeñajos abrirle la puerta y que sean libres visto la ganzúa vamos a dejarse esto así abierto bueno será posible perfecto perfecto y ahora sí sean libre chiquitines me encantaría quedármelos pero el juego no te deja rockstar por qué no dejas que nos podamos quedar con estos pequeñajos pues debe ser que su dueño según cuenta la leyenda que me estoy inventando ahora mismo tuvo un problema vale es decir tenía un hijo de otra familia ",
+  "outputs": [
+   {
+    "file": "vegetta777-h189336318-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "pregunta",
+    "title": "que pasa si liberas a los perritos abandonados en GTA 6 🐶 #Vegetta777 #gta #gta6",
+    "desc": "Momento de Vegetta777 jugando GTA 6. Clip de su directo; todo el crédito para Vegetta777: twitch.tv/vegetta777\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#Vegetta777 #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "h3455038664",
+  "streamer": "Vegetta777",
+  "login": "vegetta777",
+  "title": "perritos 3",
+  "views": 1,
+  "source": "https://www.twitch.tv/videos/2965866835",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "es",
+  "ia": {
+   "que_pasa": "Vegetta encuentra perros abandonados en una casa del juego, los libera y después se inventa una historia trágica sobre su dueño",
+   "gracioso": 7,
+   "historia_completa": true,
+   "contexto": 7,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 95,
+   "fin": 307,
+   "cortes": [
+    [
+     95,
+     129
+    ],
+    [
+     134,
+     142
+    ],
+    [
+     220,
+     250
+    ],
+    [
+     253,
+     307
+    ]
+   ],
+   "experimento": true,
+   "titulo_en": "Vegetta finds abandoned dogs in a hidden house... 🐶",
+   "titulo_es": "Vegetta encuentra perritos abandonados en una casa escondida...🐶",
+   "titulo2_en": "Vegetta RESCUES abandoned dogs in GTA 6",
+   "titulo2_es": "Vegetta RESCATA a unos perritos abandonados en GTA 6",
+   "angulo": "algo_inesperado",
+   "gancho_en": "He finds abandoned dogs locked inside a house in the game",
+   "gancho_es": "Vegetta encuentra perros abandonados en una casa del juego",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 142,
+  "experimento": true,
+  "tramos": 3,
+  "game_text": "",
+  "streamer_text": "en una de estas casas hay unos perritos abandonados como lo oís diréis dónde te encuentras vegeta bueno os enseño la ubicación exacta estamos en ambrosía en el condado de leonard aquí justo al lado del lago leónida a la izquierda tomad como referencia si queréis esta tienda de armas pues bajáis un poquito y en este grupo de casas tenemos gasolinera y tal aquí hay tres cuatro casas juntas y en una de ellas que imagino que será esta que pone dos al parecer hay perritos no si queréis que sigan así o queréis salvarle la vida yo quiero salvarle la vida porque porque quiero los me gustan este vídeo y no podemos dejar que estos pequeñajos estén aquí completamente abandonados mirad todo lleno de cacas venid chicos venid que sepáis que en este lugar podéis salvar la vida a vuestros pequeñajos abrirle la puerta y que sean libres visto la ganzúa vamos a dejarse esto así abierto a ver bueno será posible perfecto perfecto y ahora sí se libre chiquitines me encantaría quedármelos pero el joven te deja rockstar por qué no dejas que nos podamos quedar con estos pequeñajos pues debe ser que su dueño según cuenta de leyenda que me estoy inventando ahora mismo tuvo un problema vale es decir tenía un hijo de otra familia estaba casado con una mujer aquí pero tenía una familia secundaria donde también tenía otro hijo al parecer ese hijo desapareció y ese tuvo que ir muy deprisa y dejó aquí todos los animales y desde entonces no ha vuelto porque durante el trayecto para ver a su otra familia el av",
+  "outputs": [
+   {
+    "file": "vegetta777-h3455038664-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "pregunta",
+    "title": "Vegetta encuentra perritos abandonados en una casa escondida...🐶 #Vegetta777 #gta #gta6",
+    "desc": "Momento de Vegetta777 jugando GTA 6. Clip de su directo; todo el crédito para Vegetta777: twitch.tv/vegetta777\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#Vegetta777 #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "h407749463",
+  "streamer": "Vegetta777",
+  "login": "vegetta777",
+  "title": "perritos final",
+  "views": 2,
+  "source": "https://www.twitch.tv/videos/2965866835",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "es",
+  "ia": {
+   "que_pasa": "Vegetta encuentra unos perritos abandonados en una casa de Ambrosía, intenta salvarlos, no puede quedárselos y se inventa la historia trágica de su dueño.",
+   "gracioso": 7,
+   "historia_completa": true,
+   "contexto": 6,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 27.5,
+   "fin": 248.3,
+   "cortes": [
+    [
+     27.5,
+     44.0
+    ],
+    [
+     72.0,
+     80.0
+    ],
+    [
+     117.0,
+     124.0
+    ],
+    [
+     167.0,
+     185.0
+    ],
+    [
+     193.0,
+     248.3
+    ]
+   ],
+   "experimento": true,
+   "titulo_en": "what happens if you free the abandoned dogs in GTA 6 🐶😢",
+   "titulo_es": "que pasa si liberas a los perritos abandonados en GTA 6 🐶😢",
+   "titulo2_en": "Vegetta SAVES abandoned dogs in GTA 6",
+   "titulo2_es": "Vegetta RESCATA a unos perritos abandonados en GTA 6",
+   "angulo": "otro",
+   "gancho_en": "Vegetta finds abandoned dogs locked inside a house",
+   "gancho_es": "Vegetta encuentra perritos abandonados en una casa",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 110,
+  "experimento": true,
+  "tramos": 5,
+  "game_text": "",
+  "streamer_text": "curioso y que podéis hacer sobre todo si queréis ser buenas personas diréis de qué se trata en una de estas casas hay unos perritos abandonados como lo oís diréis dónde te encuentras vegeta bueno os enseño la ubicación si queréis que sigan así o queréis salvarle la vida yo quiero salvar la vida porque porque quiero los me gustan este vídeo y no podemos dejar que estos pequeñajos estén aquí pobrecitos tenéis que abrirle la mira los qué bonito ven conmigo claro que sí chiquitín podéis salvar la vida a vuestros pequeñajos abrirle la puerta y que sean libres visto la ganzúa vamos a dejarse esto así abierto a ver bueno será posible perfecto perfecto y ahora sí se libre chiquitines pues debe ser que su dueño según cuenta la leyenda que me estoy inventando ahora mismo tuvo un problema vale es decir tenía un hijo de otra familia estaba casado con una mujer aquí pero tenía una familia secundaria donde también tenía otro hijo al aparecer ese hijo desapareció y él se tuvo que ir muy deprisa y dejó aquí todos los animales y desde entonces no ha vuelto porque durante el trayecto para ver a su otra familia el avión se estrelló y falleció estrepitosamente por lo tanto estos perros quedaron aquí abandonados eso cuenta la historia que me acabo de inventar así que chicos importante ya sabéis cómo conseguir este cochazo y también sabéis cómo podéis hacer una buena acción recordad dónde está esta casa liberarles y dejar que sean felices al igual que os deseo la felicidad en vuestras vidas y me h",
+  "outputs": [
+   {
+    "file": "vegetta777-h407749463-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "pregunta",
+    "title": "que pasa si liberas a los perritos abandonados en GTA 6 🐶😢 #Vegetta777 #gta #gta6",
+    "desc": "Momento de Vegetta777 jugando GTA 6. Clip de su directo; todo el crédito para Vegetta777: twitch.tv/vegetta777\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#Vegetta777 #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "h3220840842",
+  "streamer": "IlloJuan",
+  "login": "illojuan",
+  "title": "GTA6",
+  "views": 2,
+  "source": "https://www.twitch.tv/videos/2965961011",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "es",
+  "ia": {
+   "que_pasa": "IlloJuan encuentra una nota de un anuncio inmobiliario de un hotel de Vice City que avisa de no subir al tejado ni escuchar las paredes, y comenta lo raro que es el texto y lo barato que lo rebajan.",
+   "gracioso": 7,
+   "historia_completa": true,
+   "contexto": 7,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 137,
+   "fin": 268,
+   "cortes": null,
+   "experimento": true,
+   "titulo_en": "never buy this hotel in Vice City in GTA 6 👻",
+   "titulo_es": "nunca compres este hotel de Vice City en GTA 6 👻",
+   "titulo2_en": "IlloJuan finds a HAUNTED hotel ad in GTA 6",
+   "titulo2_es": "IlloJuan encuentra un hotel EMBRUJADO en GTA 6",
+   "angulo": "curiosidad_del_juego",
+   "gancho_en": "He reads a real estate ad for a Vice City hotel",
+   "gancho_es": "Lee un anuncio inmobiliario de un hotel en Vice City",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 138,
+  "experimento": true,
+  "tramos": 1,
+  "game_text": "",
+  "streamer_text": "Me alegro de que me está ayudando Clover para esto porque, realmente, si Clover no me lo dijera, descubrir todo esto tú solo es difícil, ¿eh? Bueno, aquí hay algo. Bloco de nota viejo, encantador hotel de tres plantas de la década de 1940, situado entre Crostown y el Centro. A solo unos pasos de alguna de la institución artística y culturales, más emblemáticas de Vice City, como el Teatro Melody y el Centro Artístico de Vice City, con vistas panorámicas de la interestatal 404 y del juzgado de los Estados Unidos, JC Angling, acogedor y de ideal tamaño en todos mis años como agente inmobiliario en Vice City, nunca había visto un edificio tan especial que además tuviera un carácter y una historia tan imponentes. Se puede acceder al tejado, pero no es necesario ni recomendable. No hay fantasmas, precio de venta, un millón y medio. Este hotel de tres plantas, construido en los años 40, modesto pero consolera, destaca por su ingeniosa optimización del espacio, tanto si planea restaurar el alojamiento más humilde de Crostown como convertible en un complejo de Crip Crash, este agente inmobiliario le puede asegurar que la posibilidad es una infinita excepción del tejado que es toda una vendada. Verada, perdón. Como es lógico, cualquier edificio antiguo es proclíbe a tener ruidos, pero no son motivo de preocupación y obviamente no implican la presencia de fantasmas. Precio de venta, un millón y 150 .000 ya lo bajaron. 9 .55 .214. No será eso el código, no creo. Impresionante hotel de m",
+  "outputs": [
+   {
+    "file": "illojuan-h3220840842-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "pregunta",
+    "title": "nunca compres este hotel de Vice City en GTA 6 👻 #IlloJuan #gta #gta6",
+    "desc": "Momento de IlloJuan jugando GTA 6. Clip de su directo; todo el crédito para IlloJuan: twitch.tv/illojuan\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#IlloJuan #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "h1976907416",
+  "streamer": "IlloJuan",
+  "login": "illojuan",
+  "title": "Day by Day GTA6🫣",
+  "views": 3,
+  "source": "https://www.twitch.tv/videos/2965961011",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "es",
+  "ia": {
+   "que_pasa": "IlloJuan entra en una fábrica secreta de marihuana de Mariana Norte, descubre un operativo armado y acaba bajo fuego enemigo mientras comenta la situación en tono de broma.",
+   "gracioso": 7,
+   "historia_completa": true,
+   "contexto": 6,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 169,
+   "fin": 325,
+   "cortes": null,
+   "experimento": true,
+   "titulo_en": "what happens if you enter this secret weed factory in GTA 6 😱",
+   "titulo_es": "que pasa si entras en esta fábrica secreta de marihuana en GTA 6 😱",
+   "titulo2_en": "IlloJuan finds a secret WEED FACTORY in GTA 6",
+   "titulo2_es": "IlloJuan encuentra una FÁBRICA de marihuana en GTA 6",
+   "angulo": "algo_inesperado",
+   "gancho_en": "He finds a hidden weed factory guarded by armed men",
+   "gancho_es": "Encuentra una fábrica secreta de marihuana con gente armada",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 156,
+  "experimento": true,
+  "tramos": 1,
+  "game_text": "¡No me jodas!",
+  "streamer_text": "¿Y qué hago, tío? ¿Dónde hay... O sea, no puedo sacar... La marihuana, entiendo que la tendrán empaquetada, ¿no? ¿O qué? Hostias. Uf, no veo nada, ¿eh? Madre mía, lo que hay por ahí, señores. Madre mía, lo que hay por aquí, señores, ¿eh? Qué locura haber encontrado esto, ¿eh? Mira, mira, todas las plantas... Hostia, la que tienen aquí, liada. ¿Esto es un operativo o...? Hay más gente, ya al fondo. Operativo de los gordos, ¿eh? Chalequito. Vale, señores, voy pegando tiros en las piernas, ¿no? No veo las piernas, ese tío, era de titanio, ¿eh? Hostias. No, no, no, ¿qué? ¿What? ¿Quién? ¿Quién? ¿Y de dónde? Esto es una liada, ¿eh? Esto es un liador, ¿eh? Esto es un liador sin coñas. ¡Acurre -te, por Dios! ¿Te han tirado? ¿Te han tirado algo? No le tal, ¿eh? Yo supiera dónde estáis. Señores, ¿pasará algo? Mira, que guapo, ¿eh? De los tiros que meten cae líquido, ¿eh?",
+  "outputs": [
+   {
+    "file": "illojuan-h1976907416-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "pregunta",
+    "title": "que pasa si entras en esta fábrica secreta de marihuana en GTA 6 😱 #IlloJuan #gta #gta6",
+    "desc": "Momento de IlloJuan jugando GTA 6. Clip de su directo; todo el crédito para IlloJuan: twitch.tv/illojuan\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#IlloJuan #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ },
+ {
+  "id": "h627452609",
+  "streamer": "AuronPlay",
+  "login": "auronplay",
+  "title": "auron matando jente",
+  "views": 3,
+  "source": "https://www.twitch.tv/videos/2936129297",
+  "game": "Grand Theft Auto VI",
+  "layout": "cam-arriba",
+  "spoken_language": "es",
+  "ia": {
+   "que_pasa": "AuronPlay quiere comprar explosivos para llevarse más botín en un atraco, pero no están en la armería; el menú muestra que están bloqueados hasta avanzar en la historia, así que acaba comprando una escopeta como capricho. Nota: la transcripción termina en 186 s, así que el momento 240-270 (menús de puntería y accesibilidad) no tiene audio y no puedo confirmar su reacción.",
+   "gracioso": 6,
+   "historia_completa": true,
+   "contexto": 7,
+   "desnudos": "ninguno",
+   "apto_monetizar": true,
+   "inicio": 20.3,
+   "fin": 188,
+   "cortes": null,
+   "experimento": true,
+   "titulo_en": "AuronPlay tried to buy explosives. This is what happened... 💣",
+   "titulo_es": "AuronPlay intenta comprar explosivos y esto le pasa...😱",
+   "titulo2_en": "AuronPlay finds EXPLOSIVES locked in GTA 6",
+   "titulo2_es": "AuronPlay encuentra los EXPLOSIVOS bloqueados en GTA 6",
+   "angulo": "curiosidad_del_juego",
+   "gancho_en": "He wants explosives for a heist at the gun store",
+   "gancho_es": "Quiere explosivos para un robo y busca en la armería",
+   "idea_tendencia": null,
+   "modelo": "claude-haiku-5-5"
+  },
+  "tendencia": false,
+  "tipo": "historia",
+  "segundos": 172,
+  "experimento": true,
+  "tramos": 1,
+  "game_text": "",
+  "streamer_text": "Porque está lleno, que ya tenía, de los que compré con... Hostias. ¿Y me lo puedo quitar? Perfecto. Monísima. Vale. Fusiles, francotirador. Revolveres. Pistolas. Hay pistolas. ¿Qué descargadas se merezcan? Estoy por darme un capricho, amigos. ¿Esto qué? ¿Saliar explosivos? ¿Dónde? Aquí. Pistolas. Fusiles. Revolveres. Fusiles, francotirador. En el menú del vendedor, ¿vale? Eplosivos. Está bloqueado. Está bloqueado, aún. Supongo que tenemos que avanzar en la historia. Está bloqueado. Me voy a copar esa escopeta, amigos. Nos damos un capricho de girls.",
+  "outputs": [
+   {
+    "file": "auronplay-h627452609-es.mp4",
+    "lang": "es",
+    "channel": "diario",
+    "estilo_titulo": "pregunta",
+    "title": "AuronPlay intenta comprar explosivos y esto le pasa...😱 #AuronPlay #gta #gta6",
+    "desc": "Momento de AuronPlay jugando GTA 6. Clip de su directo; todo el crédito para AuronPlay: twitch.tv/auronplay\nSigue a Sidekick Diario para los mejores momentos de GTA cada día.\n¿Eres el creador y quieres que lo retiremos? Escríbenos y lo quitamos.\n\n#AuronPlay #GTA6 #GTAVI #Shorts"
+   }
+  ]
+ }
+]
